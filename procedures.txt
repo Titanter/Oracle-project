@@ -1,0 +1,27 @@
+GUEST
+log in
+create account
+view rooms and prices available on a certain date
+make a reservation
+add themselves to waitlist
+view current reservations
+view previous stays
+cancel a reservation (Error if it's after 6 pm on first day of reservation)
+change password
+deactivate account
+
+FRONT DESK
+employee log in
+create guest account (SAME AS IN PREVIOUS PART, DONT DO)
+check in a guest
+modify room in reservation
+Check out guest and record the payment
+change password
+
+MANAGER
+log in (SAME AS IN FRONT DESK)
+product reports
+create room
+edit roome
+enable/disable check payment for guests
+change password (SAME AS FRONT DESK)
