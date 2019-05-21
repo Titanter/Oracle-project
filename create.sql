@@ -20,8 +20,7 @@ CREATE TABLE guest (
     active CHAR(1)  NULL,
     approved CHAR(1)  NULL,
     username varchar2(30)  NULL,
-    salt varchar2(10)  NULL,
-    hash raw(10)  NULL,
+    password varchar2(30),
     CONSTRAINT guest_pk PRIMARY KEY (guestid)
 ) ;
 

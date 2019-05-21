@@ -1,4 +1,4 @@
-import java.awt.EventQueue;
+/*import java.awt.EventQueue;
 
 import javax.swing.JFrame;
 import javax.swing.JTabbedPane;
@@ -24,9 +24,12 @@ public class GUI {
 	private JTextField txtAddressGuest;
 
 	private boolean guestLoggedIn = false;
+	private JTextField txtReservationdate;
+	private JTextField txtCancelreservationdate;
+	private JTextField txtGuestnewpassword;
 	/**
 	 * Launch the application.
-	 */
+	 *//*
 	public static void main(String[] args) {
 		EventQueue.invokeLater(new Runnable() {
 			public void run() {
@@ -42,14 +45,14 @@ public class GUI {
 
 	/**
 	 * Create the application.
-	 */
+	 *//*
 	public GUI() {
 		initialize();
 	}
 
 	/**
 	 * Initialize the contents of the frame.
-	 */
+	 *//*
 	private void initialize() {
 		frame = new JFrame();
 		frame.setBounds(100, 100, 724, 515);
@@ -92,11 +95,11 @@ public class GUI {
 			public void actionPerformed(ActionEvent arg0) {
 			}
 		});
-		btnLoginGuest.setBounds(10, 63, 89, 23);
+		btnLoginGuest.setBounds(10, 66, 89, 23);
 		panelGuestLogin.add(btnLoginGuest);
 		
 		JPanel panelGuestRegister = new JPanel();
-		panelGuestRegister.setBounds(0, 100, 210, 100);
+		panelGuestRegister.setBounds(210, 0, 210, 100);
 		guest.add(panelGuestRegister);
 		panelGuestRegister.setLayout(null);
 		
@@ -144,7 +147,58 @@ public class GUI {
 		btnRegisterguest.setBounds(10, 66, 89, 23);
 		panelGuestRegister.add(btnRegisterguest);
 		
-			
+		JPanel panel = new JPanel();
+		panel.setBounds(0, 99, 425, 239);
+		guest.add(panel);
+		panel.setLayout(null);
+		
+		JButton btnViewrooms = new JButton("View Rooms");
+		btnViewrooms.setBounds(10, 11, 95, 23);
+		panel.add(btnViewrooms);
+		
+		txtReservationdate = new JTextField();
+		txtReservationdate.setBounds(11, 45, 86, 20);
+		panel.add(txtReservationdate);
+		txtReservationdate.setColumns(10);
+		
+		JButton btnMakereservation = new JButton("Make reservation");
+		btnMakereservation.setBounds(107, 44, 135, 23);
+		panel.add(btnMakereservation);
+		
+		JButton btnAddtowaitlist = new JButton("Add to waitlist");
+		btnAddtowaitlist.setBounds(107, 78, 135, 23);
+		panel.add(btnAddtowaitlist);
+		
+		JButton btnViewreservations = new JButton("View reservations");
+		btnViewreservations.setBounds(107, 11, 135, 23);
+		panel.add(btnViewreservations);
+		
+		JButton btnViewprevstays = new JButton("View previous stays");
+		btnViewprevstays.setBounds(252, 11, 135, 23);
+		panel.add(btnViewprevstays);
+		
+		txtCancelreservationdate = new JTextField();
+		txtCancelreservationdate.setBounds(10, 112, 86, 20);
+		panel.add(txtCancelreservationdate);
+		txtCancelreservationdate.setColumns(10);
+		
+		JButton btnCancelreservation = new JButton("Cancel reservation");
+		btnCancelreservation.setBounds(107, 112, 135, 23);
+		panel.add(btnCancelreservation);
+		
+		txtGuestnewpassword = new JTextField();
+		txtGuestnewpassword.setBounds(11, 143, 86, 20);
+		panel.add(txtGuestnewpassword);
+		txtGuestnewpassword.setColumns(10);
+		
+		JButton btnGuestchangepassword = new JButton("Change Password");
+		btnGuestchangepassword.setBounds(107, 142, 135, 23);
+		panel.add(btnGuestchangepassword);
+		
+		JButton btnDeactivateguest = new JButton("Deactivate account");
+		btnDeactivateguest.setBounds(10, 174, 232, 23);
+		panel.add(btnDeactivateguest);
+		
 		
 		
 		JPanel employee = new JPanel();
@@ -178,3 +232,4 @@ public class GUI {
 		manager.setLayout(null);
 	}
 }
+*/

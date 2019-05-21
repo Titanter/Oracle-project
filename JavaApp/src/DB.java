@@ -19,18 +19,37 @@ import javax.crypto.spec.PBEKeySpec;
 public class DB {
 	private static Connection c;
 	private static Scanner scn = new Scanner(System.in);
-	/*
+	///*
 	public static void main(String[] args) {
 		try {
-			c = getConnection();
-			DB p = new DB();
+			Connection c = getConnection();
+			System.out.println("Guest(g), employee(e), or manager(m)?");
+			String appType = scn.nextLine();
+			System.out.println("Password:");
+			String username = scn.nextLine();
+			System.out.println("Username");
+			String password = scn.nextLine();
+			
+			if(appType.equalsIgnoreCase("guest")){
+				System.out.println("view rooms(rooms) || make reservation(res) || add to waitlist(wait) || "
+						+ "view reservations(viewres) || view previous stays(stays) || cancel reservation (cancel) || "
+						+ "modify password(pass) || deactive account (deac)");
+				
+			} else if(appType.equalsIgnoreCase("employee")){
+				System.out.println("");
+				
+			} else if(appType.equalsIgnoreCase("manager")){
+				System.out.println("");
+				
+			}
 
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 		
-	}*/
+	}
+	//*/
 	
 	private static Connection getConnection() throws SQLException{
 		Connection c = DriverManager.getConnection("jdbc:oracle:thin:@198.168.52.73:1522/pdborad12c.dawsoncollege.qc.ca","A1742811","Password");
