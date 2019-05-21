@@ -51,14 +51,14 @@ CREATE TABLE rating (
     roomid number(5,0)  NOT NULL,
     guestid number(5,0)  NOT NULL,
     score number(1,0)  NOT NULL CHECK (score < 6),
-    "date" date  NOT NULL,
-    "usercomment" varchar2(100)  NOT NULL,
+    datemade date  NOT NULL,
+    usercomment varchar2(100)  NOT NULL,
     CONSTRAINT rating_pk PRIMARY KEY (ratingid)
 ) ;
 
 -- Table: reservation
 CREATE TABLE reservation (
-    reservationid number(5,5)  NULL,
+    reservationid number(5,0)  NULL,
     guestid number(5,0)  NULL,
     roomid number(5,0)  NULL,
     startdate date  NOT NULL,
