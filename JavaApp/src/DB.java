@@ -20,11 +20,21 @@ public class DB {
 	private static Connection c;
 	private static Scanner scn = new Scanner(System.in);
 	///*
+	
+	private static Connection getConnection() throws SQLException{
+		Connection c = DriverManager.getConnection("jdbc:oracle:thin:@198.168.52.73:1522/pdborad12c.dawsoncollege.qc.ca","A1742811","Password");
+		System.out.println("Connected");
+		return c;
+	}
+	
 	public static void main(String[] args) {
 		try {
-			Connection c = getConnection();
+			boolean loop = true;
+			while(loop) {Connection c = getConnection();
 			System.out.println("Guest(g), employee(e), or manager(m)?");
 			String appType = scn.nextLine();
+			if(!(appType.equalsIgnoreCase("g") || appType.equalsIgnoreCase("e") || appType.equalsIgnoreCase("m"))) continue;
+			
 			System.out.println("Password:");
 			String username = scn.nextLine();
 			System.out.println("Username");
@@ -34,6 +44,33 @@ public class DB {
 				System.out.println("view rooms(rooms) || make reservation(res) || add to waitlist(wait) || "
 						+ "view reservations(viewres) || view previous stays(stays) || cancel reservation (cancel) || "
 						+ "modify password(pass) || deactive account (deac)");
+				String response = scn.nextLine();
+				switch(response.toLowerCase()) {
+				case "rooms":
+					
+					break;
+				case "res":
+					
+					break;
+				case "wait":
+					
+					break;
+				case "viewres":
+					
+					break;
+				case "stays":
+					
+					break;
+				case "cancel":
+					
+					break;
+				case "pass":
+					
+					break;
+				case "deac":
+					
+					break;
+				}
 				
 			} else if(appType.equalsIgnoreCase("employee")){
 				System.out.println("");
@@ -42,6 +79,8 @@ public class DB {
 				System.out.println("");
 				
 			}
+			}
+			
 
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
@@ -49,12 +88,40 @@ public class DB {
 		}
 		
 	}
-	//*/
 	
-	private static Connection getConnection() throws SQLException{
-		Connection c = DriverManager.getConnection("jdbc:oracle:thin:@198.168.52.73:1522/pdborad12c.dawsoncollege.qc.ca","A1742811","Password");
-		System.out.println("Connected");
-		return c;
+	//Guest
+	//•	They shall be able to review the rooms and prices available on dates that they select.
+	public void viewRooms(Date date) {
+		String query = "select * from room r"
+				+ "where";
+	}
+	
+	public void makeReservation() {
+		
+	}
+	
+	public void addSelfToWaitlist() {
+		
+	}
+	
+	public void viewReservations(String username) {
+		String query = "select";
+	}
+	
+	public void viewPreviousStays() {
+		
+	}
+	
+	public void cancelReservation() {
+		
+	}
+	
+	public void modifyPasswordGuest() {
+		
+	}
+	
+	public void deactiveAccount() {
+		
 	}
 	
 	public void newUser(String name, String email, String phone, String address, String username, String pass) {
@@ -96,22 +163,7 @@ public class DB {
 	}
 	
 	public boolean userLogin(String user, String pass) {
-		try {
-			Statement stmt = c.createStatement();
-			String query = "SELECT salt, hash FROM users WHERE userid = '" + user+"'";
-			ResultSet rs = stmt.executeQuery(query);			
-			rs.next();
-
-			String salt= rs.getString("salt");
-			
-			byte[] hash= rs.getBytes("hash");
-			byte[] userHash = this.hash(pass, salt);
-			return Arrays.equals(hash, userHash);
-			
-		} catch (SQLException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		}
+		
 		return false;
 	}
 	
@@ -121,38 +173,6 @@ public class DB {
 	
 	public boolean managerLogin(String user, String pass) {
 		return false;
-	}
-	
-	public void viewRooms() {
-		
-	}
-	
-	public void makeReservation() {
-		
-	}
-	
-	public void addSelfToWaitlist() {
-		
-	}
-	
-	public void viewReservations() {
-		
-	}
-	
-	public void viewPreviousStays() {
-		
-	}
-	
-	public void cancelReservation() {
-		
-	}
-	
-	public void modifyPasswordGuest() {
-		
-	}
-	
-	public void deactiveAccount() {
-		
 	}
 	
 	//Front desk
