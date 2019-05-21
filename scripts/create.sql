@@ -3,81 +3,95 @@
 
 -- tables
 -- Table: employee
+
+DROP TABLE guest CASCADE CONSTRAINTS;
+DROP TABLE payment CASCADE CONSTRAINTS;
+DROP TABLE rating CASCADE CONSTRAINTS;
+DROP TABLE reservation CASCADE CONSTRAINTS;
+DROP TABLE room CASCADE CONSTRAINTS;
+DROP TABLE roomoccupancy CASCADE CONSTRAINTS;
+DROP TABLE waitlist CASCADE CONSTRAINTS;
+DROP TABLE employee CASCADE CONSTRAINTS;
+
 CREATE TABLE employee (
-    employeeid number(5,0)  NOT NULL,
-    name varchar2(30)  NULL,
-    manager char(1)  DEFAULT 0 NULL,
+    employeeid number(5,0)  NULL,
+    name varchar2(30)  NOT NULL,
+    manager char(1)  DEFAULT 0 NOT NULL,
+    username varchar2(30)  NULL,
+    password varchar2(30)  NULL,
     CONSTRAINT employee_pk PRIMARY KEY (employeeid)
 ) ;
 
 -- Table: guest
 CREATE TABLE guest (
-    guestid number(5,0)  NOT NULL,
-    name varchar2(30)  NULL,
-    email varchar2(30)  NULL,
-    phone char(10)  NULL,
-    address varchar2(30)  NULL,
-    active CHAR(1)  NULL,
-    approved CHAR(1)  NULL,
-    username varchar2(30)  NULL,
+    guestid number(5,0)  NULL,
+    name varchar2(30)  NOT NULL,
+    email varchar2(30)  NOT NULL,
+    phone char(10)  NOT NULL,
+    address varchar2(30)  NOT NULL,
+    active CHAR(1)  NOT NULL,
+    approved CHAR(1)  NOT NULL,
+    username varchar2(30)  NOT NULL,
     password varchar2(30),
     CONSTRAINT guest_pk PRIMARY KEY (guestid)
 ) ;
 
 -- Table: payment
 CREATE TABLE payment (
-    paymentid number(5,0)  NOT NULL,
-    type varchar2(10)  NULL,
-    amount number(12,2)  NULL,
+    paymentid number(5,0)  NULL,
+    type varchar2(10)  NOT NULL,
+    amount number(12,2)  NOT NULL,
     CONSTRAINT paymenttype CHECK (type IN ('credit', 'cash', 'cheque')),
     CONSTRAINT payment_pk PRIMARY KEY (paymentid)
 ) ;
 
 -- Table: rating
 CREATE TABLE rating (
-    ratingid number(5,0)  NOT NULL,
-    roomid number(5,0)  NULL,
-    guestid number(5,0)  NULL,
-    score number(1,0)  NULL CHECK (score < 6),
-    "date" date  NULL,
-    "comment" varchar2(100)  NULL,
+    ratingid number(5,0)  NULL,
+    roomid number(5,0)  NOT NULL,
+    guestid number(5,0)  NOT NULL,
+    score number(1,0)  NOT NULL CHECK (score < 6),
+    "date" date  NOT NULL,
+    "usercomment" varchar2(100)  NOT NULL,
     CONSTRAINT rating_pk PRIMARY KEY (ratingid)
 ) ;
 
 -- Table: reservation
 CREATE TABLE reservation (
-    reservationid number(5,5)  NOT NULL,
-    guestid number(5,0)  NOT NULL,
-    roomid number(5,0)  NOT NULL,
-    startdate date  NULL,
-    enddate date  NULL,
+    reservationid number(5,5)  NULL,
+    guestid number(5,0)  NULL,
+    roomid number(5,0)  NULL,
+    startdate date  NOT NULL,
+    enddate date  NOT NULL,
     CONSTRAINT reservation_pk PRIMARY KEY (reservationid)
 ) ;
 
 -- Table: room
 CREATE TABLE room (
-    roomid number(5,0)  NOT NULL,
-    roomnumber CHAR(3)  NULL,
-    beds NUMBER(2,0)  NULL,
-    specialization varchar2(10)  NOT NULL,
-    available char(1)  NULL,
-    dailyrate number(5,2)  NULL,
+    roomid number(5,0)  NULL,
+    roomnumber CHAR(3)  NOT NULL,
+    beds NUMBER(2,0)  NOT NULL,
+    specialization varchar2(10)  NULL,
+    available char(1)  NOT NULL,
+    dailyrate number(5,2)  NOT NULL,
     CONSTRAINT room_pk PRIMARY KEY (roomid)
 ) ;
 
 -- Table: roomoccupancy
 CREATE TABLE roomoccupancy (
-    guestid number(5,0)  NOT NULL,
-    roomid number(5,0)  NOT NULL,
-    startdate date  NOT NULL,
-    enddate date  NOT NULL,
-    paymentid number(5,0)  NOT NULL
+    guestid number(5,0)  NULL,
+    roomid number(5,0)  NULL,
+    startdate date  NULL,
+    enddate date  NULL,
+    paymentid number(5,0)  NULL
 ) ;
 
 -- Table: waitlist
 CREATE TABLE waitlist (
-    guestid number(5,0)  NOT NULL,
-    "date" date  NOT NULL
+    guestid number(5,0)  NULL,
+    datemade date  NULL,
+	fordate date NULL,
+	roomid NUMBER(5,0)
 ) ;
 
 -- foreign keys

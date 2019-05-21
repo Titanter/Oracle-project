@@ -1,0 +1,33 @@
+DELETE reservation;
+DELETE  rating;
+DELETE employee;
+DELETE waitlist;
+DELETE roomoccupancy;
+DELETE  payment;
+DELETE  room;
+DELETE guest ;
+
+insert into room (roomid, roomnumber, beds, specialization, available, dailyrate) values (1, 100, 3, '', 0, 51.01);
+insert into room (roomid, roomnumber, beds, specialization, available, dailyrate) values (2, 101, 1, '', 1, 5.04);
+
+insert into employee (employeeid, name, manager, username, password) values (1, 'Seumas Churching', 1, "user1", "password");
+insert into employee (employeeid, name, manager, usrname, password) values (2, 'April Cobbold', 0, "user2", "password");
+
+insert into guest (guestid, name, email, phone, address, active, approved, username, password) values (1, 'Ellary Porch', 'eporch0@walmart.com', '3192979061', '30569 Gulseth Circle', 1, 1, 'user1', 'password');
+insert into guest (guestid, name, email, phone, address, active, approved, username, password) values (2, 'Arin Nowland', 'anowland1@typepad.com', '6347198287', '22225 Columbus Hill', 0, 0, 'user2', 'password');
+
+insert into payment (paymentid, type, amount) values (1, 'cheque', 320.6);
+insert into payment (paymentid, type, amount) values (2, 'credit', 333.29);
+
+insert into rating (ratingid, roomid, guestid, score, datemade, usercomment) values (1, 1, 1, 1, '12-Nov-2018', 'Vestibulum rutrum rutrum neque.');
+insert into rating (ratingid, roomid, guestid, score, datemade, usercomment) values (2, 2, 2, 2, '23-Oct-2018', 'Etiam vel augue.');
+
+insert into reservation (reservationid, guestid, roomid, startdate, enddate) values (1, 1, 1, '26-Sep-2018', '03-Mar-2019');
+insert into reservation (reservationid, guestid, roomid, startdate, enddate) values (2, 1, 2, '03-Dec-2018', '27-Aug-2019');
+insert into reservation (reservationid, guestid, roomid, startdate, enddate) values (3, 2, 1, '13-May-2018', '10-Sep-2019');
+
+insert into roomoccupancy (guestid, roomid, startdate, enddate) values (1, 1, '21-Aug-2018', '15-Jul-2019');
+insert into roomoccupancy (guestid, roomid, startdate, enddate) values (2, 2, '15-Jun-2018', '30-Sep-2019');
+
+insert into waitlist (guestid, dateadded) values (1, '19-Oct-2018',1);
+insert into waitlist (guestid, dateadded) values (2, '14-Mar-2019',1);
