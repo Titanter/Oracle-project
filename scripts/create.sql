@@ -32,7 +32,7 @@ CREATE TABLE guest (
     active CHAR(1)  NOT NULL,
     approved CHAR(1)  NOT NULL,
     username varchar2(30)  NOT NULL,
-    password varchar2(30),
+    password varchar2(30) NOT NULL,
     CONSTRAINT guest_pk PRIMARY KEY (guestid)
 ) ;
 
