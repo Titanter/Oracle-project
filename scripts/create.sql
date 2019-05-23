@@ -64,6 +64,7 @@ CREATE TABLE reservation (
     roomid number(5,0)  NULL,
     startdate date  NOT NULL,
     enddate date  NOT NULL,
+    canceled CHAR(1) NOT NULL,
     CONSTRAINT reservation_pk PRIMARY KEY (reservationid)
 ) ;
 
@@ -90,8 +91,9 @@ CREATE TABLE roomoccupancy (
 -- Table: waitlist
 CREATE TABLE waitlist (
     guestid number(5,0)  NULL,
-    datemade date  NULL,
-	fordate date NULL,
+    datemade date  NOT NULL,
+	fordate date NOT NULL,
+    enddate date NULL,
 	roomid NUMBER(5,0)
 ) ;
 

@@ -35,12 +35,12 @@ insert into payment (paymentid, type, amount) values (2, 'credit', 333.29);
 insert into rating (ratingid, roomid, guestid, score, datemade, usercomment) values (1, 1, 1, 1, '12-Nov-2018', 'Vestibulum rutrum rutrum neque.');
 insert into rating (ratingid, roomid, guestid, score, datemade, usercomment) values (2, 2, 2, 2, '23-Oct-2018', 'Etiam vel augue.');
 
-insert into reservation (reservationid, guestid, roomid, startdate, enddate) values (1, 1, 1, '26-Sep-2018', '03-Mar-2019');
-insert into reservation (reservationid, guestid, roomid, startdate, enddate) values (2, 1, 2, '03-Dec-2018', '27-Aug-2019');
-insert into reservation (reservationid, guestid, roomid, startdate, enddate) values (3, 2, 1, '13-May-2018', '10-Sep-2019');
+insert into reservation (reservationid, guestid, roomid, startdate, enddate, canceled) values (1, 1, 1, '26-Sep-2018', '03-Mar-2019',0);
+insert into reservation (reservationid, guestid, roomid, startdate, enddate, canceled) values (2, 1, 2, '03-Dec-2018', '27-Aug-2019',0);
+insert into reservation (reservationid, guestid, roomid, startdate, enddate, canceled) values (3, 2, 1, '13-May-2018', '10-Sep-2019',0);
 
 insert into roomoccupancy (guestid, roomid, startdate, enddate) values (1, 1, '21-Aug-2018', '15-Jul-2019');
 insert into roomoccupancy (guestid, roomid, startdate, enddate) values (2, 2, '15-Jun-2018', '30-Sep-2019');
 
-insert into waitlist (guestid, datemade, fordate, roomid) values (1, '10-Oct-2018','19-Oct-2018',1);
-insert into waitlist (guestid, datemade, fordate, roomid) values (2, '11-Oct-2018','19-Oct-2018',1);
+insert into waitlist (guestid, datemade, fordate, roomid, enddate) values (1, '10-Oct-2018','19-Oct-2018',1,'15-Oct-2018');
+insert into waitlist (guestid, datemade, fordate, roomid, enddate) values (2, '11-Oct-2018','19-Oct-2018',1,'17-Oct-2018');
