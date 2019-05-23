@@ -1,4 +1,6 @@
 --Trigger remove reservations when deactivated
+--Trigger prevent double check in
+--Trigger auto add to reservation from waitlist
 
 CREATE OR REPLACE PROCEDURE modifyPassword(guestId IN guest.guestId%type, pass IN guest.password%type) AS
 BEGIN

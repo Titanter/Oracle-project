@@ -19,6 +19,7 @@ CREATE TABLE employee (
     manager char(1)  DEFAULT 0 NOT NULL,
     username varchar2(30)  NULL,
     password varchar2(30)  NULL,
+	disable CHAR(1),
     CONSTRAINT employee_pk PRIMARY KEY (employeeid)
 ) ;
 
