@@ -17,7 +17,7 @@ CREATE TABLE employee (
     employeeid number(5,0)  NULL,
     name varchar2(30)  NOT NULL,
     manager char(1)  DEFAULT 0 NOT NULL,
-    username varchar2(30)  NULL,
+    username varchar2(30) UNIQUE NULL,
     password varchar2(30)  NULL,
 	disabled CHAR(1),
     CONSTRAINT employee_pk PRIMARY KEY (employeeid)
@@ -32,7 +32,7 @@ CREATE TABLE guest (
     address varchar2(30)  NOT NULL,
     active CHAR(1)  NOT NULL,
     approved CHAR(1)  NOT NULL,
-    username varchar2(30)  NOT NULL,
+    username varchar2(30) UNIQUE NOT NULL,
     password varchar2(30) NOT NULL,
     CONSTRAINT guest_pk PRIMARY KEY (guestid)
 ) ;
@@ -70,7 +70,7 @@ CREATE TABLE reservation (
 -- Table: room
 CREATE TABLE room (
     roomid number(5,0)  NULL,
-    roomnumber CHAR(3)  NOT NULL,
+    roomnumber CHAR(3) UNIQUE NOT NULL,
     beds NUMBER(2,0)  NOT NULL,
     specialization varchar2(10)  NULL,
     available char(1)  NOT NULL,

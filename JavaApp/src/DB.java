@@ -254,12 +254,26 @@ public class DB {
 						}
 
 					} else if (appType.equalsIgnoreCase("m")) {
-						System.out.println("");
+						int employeeId = getId(username, "employee", "username");
+
+						System.out.println(
+								"review occupancy rate(occupancy) || review revenue (revenue) || "
+								+ "view upcomming reservation(res) || see canceled reservations (seecancel) ||"
+								+ "create employee(createemp) || edit employee (editemp) || "
+								+ "disable employee(disableemp) || enable employee (enableemp) || create room (createroom) || "
+								+ "set rates(setrate) || set seasonal prices (setseasonal) || see guests (guests) || authorize guest(authorize) ||"
+								+ "deauthorize guest (deauthorize) || "
+										+ "modify password(pass) || (exit)");
+						String response = "stays";// scn.nextLine();
+
+						if (response.equalsIgnoreCase("exit"))
+							break;
+						else if (response.equalsIgnoreCase("create")) {
 
 					}
 				}
 			}
-
+			}
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
