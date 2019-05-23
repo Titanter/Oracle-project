@@ -247,8 +247,6 @@ public class DB {
 
 							// TODO call method
 
-						} else if (response.equalsIgnoreCase("exit")) {
-							break;
 						} else {
 							System.out.println("Invalid operation");
 						}
@@ -256,23 +254,55 @@ public class DB {
 					} else if (appType.equalsIgnoreCase("m")) {
 						int employeeId = getId(username, "employee", "username");
 
-						System.out.println(
-								"review occupancy rate(occupancy) || review revenue (revenue) || "
+						System.out.println("review occupancy rate(occupancy) || review revenue (revenue) || "
 								+ "view upcomming reservation(res) || see canceled reservations (seecancel) ||"
 								+ "create employee(createemp) || edit employee (editemp) || "
 								+ "disable employee(disableemp) || enable employee (enableemp) || create room (createroom) || "
 								+ "set rates(setrate) || set seasonal prices (setseasonal) || see guests (guests) || authorize guest(authorize) ||"
-								+ "deauthorize guest (deauthorize) || "
-										+ "modify password(pass) || (exit)");
+								+ "deauthorize guest (deauthorize) || " + "modify password(pass) || (exit)");
 						String response = "stays";// scn.nextLine();
 
 						if (response.equalsIgnoreCase("exit"))
 							break;
-						else if (response.equalsIgnoreCase("create")) {
+						else if (response.equalsIgnoreCase("occupancy")) {
 
+						} else if (response.equalsIgnoreCase("revenue")) {
+
+						} else if (response.equalsIgnoreCase("res")) {
+
+						} else if (response.equalsIgnoreCase("seecancel")) {
+
+						} else if (response.equalsIgnoreCase("createemp")) {
+
+						} else if (response.equalsIgnoreCase("editemp")) {
+
+						} else if (response.equalsIgnoreCase("disableemp")) {
+
+						} else if (response.equalsIgnoreCase("enableemp")) {
+
+						} else if (response.equalsIgnoreCase("createroom")) {
+
+						} else if (response.equalsIgnoreCase("setrate")) {
+
+						} else if (response.equalsIgnoreCase("setseasonal")) {
+
+						} else if (response.equalsIgnoreCase("guests")) {
+
+						} else if (response.equalsIgnoreCase("authorize")) {
+
+						} else if (response.equalsIgnoreCase("deauthorize")) {
+
+						} else if (response.equalsIgnoreCase("pass")) {
+							System.out.println("New password");
+							String pass = scn.nextLine();
+
+							// TODO call method
+
+						} else {
+							System.out.println("Invalid operation");
+						}
 					}
 				}
-			}
 			}
 		} catch (SQLException e) {
 			// TODO Auto-generated catch block
