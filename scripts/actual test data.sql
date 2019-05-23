@@ -10,8 +10,8 @@ DELETE guest ;
 insert into room (roomid, roomnumber, beds, specialization, available, dailyrate) values (1, 100, 3, '', 0, 51.01);
 insert into room (roomid, roomnumber, beds, specialization, available, dailyrate) values (2, 101, 1, '', 1, 5.04);
 
-insert into employee (employeeid, name, manager, username, password) values (1, 'Seumas Churching', '1', 'user1', 'password');
-insert into employee (employeeid, name, manager, username, password) values (2, 'April Cobbold', '0', 'user2', 'password');
+insert into employee (employeeid, name, manager, username, password, disabled) values (1, 'Seumas Churching', '1', 'user1', 'password',0);
+insert into employee (employeeid, name, manager, username, password, disabled) values (2, 'April Cobbold', '0', 'user2', 'password',0);
 
 insert into guest (guestid, name, email, phone, address, active, approved, username, password) values (1, 'Ellary Porch', 'eporch0@walmart.com', '3192979061', '30569 Gulseth Circle', 1, 1, 'user1', 'password');
 insert into guest (guestid, name, email, phone, address, active, approved, username, password) values (2, 'Arin Nowland', 'anowland1@typepad.com', '6347198287', '22225 Columbus Hill', 0, 0, 'user2', 'password');
