@@ -30,8 +30,8 @@ CREATE TABLE guest (
     email varchar2(30)  NOT NULL,
     phone char(10)  NOT NULL,
     address varchar2(30)  NOT NULL,
-    active CHAR(1)  NOT NULL,
-    approved CHAR(1)  NOT NULL,
+    active CHAR(1) DEFAULT '1'  NOT NULL,
+    approved CHAR(1) DEFAULT '0' NOT NULL,
     username varchar2(30) UNIQUE NOT NULL,
     password varchar2(30) NOT NULL,
     CONSTRAINT guest_pk PRIMARY KEY (guestid)
@@ -65,7 +65,8 @@ CREATE TABLE reservation (
     startdate date  NOT NULL,
     enddate date  NOT NULL,
     canceled CHAR(1) NOT NULL,
-    CONSTRAINT reservation_pk PRIMARY KEY (reservationid)
+    CONSTRAINT reservation_pk PRIMARY KEY (reservationid),
+    CONSTRAINT valid_date_res CHECK(startdate <= enddate)
 ) ;
 
 -- Table: room
@@ -85,17 +86,19 @@ CREATE TABLE roomoccupancy (
     roomid number(5,0)  NULL,
     startdate date  NULL,
     enddate date  NULL,
-    paymentid number(5,0)  NULL
+    paymentid number(5,0)  NULL,
+    CONSTRAINT valid_date_ro CHECK(startdate <= enddate)
 ) ;
 
 -- Table: waitlist
 CREATE TABLE waitlist (
     guestid number(5,0)  NULL,
     datemade date  NOT NULL,
-	fordate date NOT NULL,
+	startdate date NOT NULL,
     enddate date NULL,
-	roomid NUMBER(5,0)
-) ;
+	roomid NUMBER(5,0),
+    CONSTRAINT valid_date_wait CHECK(startdate <= enddate)
+);
 
 -- foreign keys
 -- Reference: rating_guest (table: rating)

@@ -2,6 +2,7 @@ import java.math.BigInteger;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.spec.InvalidKeySpecException;
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.DriverManager;
@@ -35,9 +36,9 @@ public class DB {
 			boolean loop = true;
 			while (loop) {
 				c = getConnection();
-				System.out.println("Guest(g), employee(e), or manager(m)?");
-				String appType = "e";// scn.nextLine();
-				if (!(appType.equalsIgnoreCase("g") || appType.equalsIgnoreCase("e") || appType.equalsIgnoreCase("m")))
+				System.out.println("Creater guest account(create) || Guest(g) || employee(e) || manager(m)?");
+				String appType = "g";// scn.nextLine();
+				if (!(appType.equalsIgnoreCase("g") || appType.equalsIgnoreCase("e") || appType.equalsIgnoreCase("m") || appType.equalsIgnoreCase("create")))
 					continue;
 
 				System.out.println("Password:");
@@ -47,261 +48,277 @@ public class DB {
 				SimpleDateFormat formattedDate = new SimpleDateFormat("dd-MM-yyyy");
 				while (loop) {
 					loop = false;
-					if (appType.equalsIgnoreCase("g")) {
+					try {
+						if (appType.equalsIgnoreCase("g")) {
 
-						int guestId = getId(username, "guest", "username");
-						System.out.println(guestId);
+							int guestId = getId(username, "guest", "username");
+							System.out.println(guestId);
 
-						System.out.println("view rooms(rooms) || make reservation(res) || add to waitlist(wait) || "
-								+ "view reservations(viewres) || view previous stays(stays) || cancel reservation (cancel) || "
-								+ "modify password(pass) || deactive account (deac) || (exit)");
-						String response = "stays";// scn.nextLine();
+							System.out.println("view rooms(rooms) || make reservation(res) || add to waitlist(wait) || "
+									+ "view reservations(viewres) || view previous stays(stays) || cancel reservation (cancel) || "
+									+ "modify password(pass) || deactive account (deac) || (exit)");
+							String response = "wait";// scn.nextLine();
 
-						if (response.equalsIgnoreCase("exit"))
-							break;
-						else if (response.equalsIgnoreCase("rooms")) {
-							System.out.println("Date (DD-MM-YYYY)");
-							String dateRoom = "29-08-2012";// scn.nextLine();
-							try {
-								java.util.Date utilDate = formattedDate.parse(dateRoom);
-								Date sqlDate = new Date(utilDate.getTime());
-								String roomReservationJoin = "select unique roomnumber, dailyrate from reservation r JOIN room ro USING (roomid) WHERE ? > startdate AND ? < enddate";
-								String roomQuery = "select unique roomnumber, dailyrate from room MINUS "
-										+ roomReservationJoin;
-								PreparedStatement ps = c.prepareStatement(roomQuery);
-								ps.setDate(1, sqlDate);
-								ps.setDate(2, sqlDate);
+							if (response.equalsIgnoreCase("exit"))
+								break;
+							else if (response.equalsIgnoreCase("rooms")) {
+								System.out.println("Date (DD-MM-YYYY)");
+								String dateRoom = "29-08-2012";// scn.nextLine();
+									java.util.Date utilDate = formattedDate.parse(dateRoom);
+									Date sqlDate = new Date(utilDate.getTime());
+									//Just reverse the < >
+									String roomReservationJoin = "select unique roomnumber, dailyrate from reservation r JOIN room ro USING (roomid) WHERE ? > startdate AND ? < enddate";
+									String roomQuery = "select unique roomnumber, dailyrate from room MINUS "
+											+ roomReservationJoin;
+									PreparedStatement ps = c.prepareStatement(roomQuery);
+									ps.setDate(1, sqlDate);
+									ps.setDate(2, sqlDate);
+									ResultSet rs = ps.executeQuery();
+									while (rs.next()) {
+										System.out.println(rs.getString(1) + " || $" + rs.getString(2));
+									}
+							} else if (response.equalsIgnoreCase("res")) {
+									System.out.println("Room number");
+									String roomNumber = "103";//scn.nextLine();
+
+									System.out.println("Start date (DD-MM-YYYY)");
+									String startDate = "01-01-2010";//scn.nextLine();
+									java.util.Date utilDate;
+									utilDate = formattedDate.parse(startDate);
+									Date sqlDate = new Date(utilDate.getTime());
+
+									System.out.println("End date (DD-MM-YYYY)");
+									String endDate = "01-01-2010";//scn.nextLine();
+									java.util.Date utilDate2 = formattedDate.parse(endDate);
+									Date sqlDate2 = new Date(utilDate2.getTime());
+
+									String call = "call guestPackage.addReservation(?,?,?,?)";
+									CallableStatement stmt = c.prepareCall(call);
+									stmt.setInt(1, guestId);
+									stmt.setInt(2, getId(roomNumber, "room","roomnumber"));
+									stmt.setDate(3, sqlDate);
+									stmt.setDate(4, sqlDate2);
+
+									stmt.execute();
+									
+							} else if (response.equalsIgnoreCase("wait")) {
+									System.out.println("Room number");
+									String roomNumber = "103";//scn.nextLine();
+
+									System.out.println("Start date (DD-MM-YYYY)");
+									String startDate = "01-01-2010";//scn.nextLine();
+									java.util.Date utilDate;
+									utilDate = formattedDate.parse(startDate);
+									Date sqlDate = new Date(utilDate.getTime());
+
+									System.out.println("End date (DD-MM-YYYY)");
+									String endDate = "01-01-2010";//scn.nextLine();
+									java.util.Date utilDate2 = formattedDate.parse(endDate);
+									Date sqlDate2 = new Date(utilDate2.getTime());
+
+									String call = "call guestPackage.addWaitlist(?,?,?,?)";
+									CallableStatement stmt = c.prepareCall(call);
+									stmt.setInt(1, guestId);
+									stmt.setInt(2, getId(roomNumber, "room","roomnumber"));
+									stmt.setDate(3, sqlDate);
+									stmt.setDate(4, sqlDate2);
+
+									stmt.execute();
+
+							} else if (response.equalsIgnoreCase("viewres")) {
+								String query = "select roomnumber, startdate, enddate from reservation res JOIN room r USING (roomid) WHERE res.guestid = ?";
+								PreparedStatement ps = c.prepareStatement(query);
+								ps.setInt(1, guestId);
 								ResultSet rs = ps.executeQuery();
 								while (rs.next()) {
-									System.out.println(rs.getString(1) + " || $" + rs.getString(2));
+									System.out.println(
+											rs.getString(1) + " || " + rs.getString(2) + "  TO  " + rs.getString(3));
 								}
-							} catch (ParseException e) {
-								System.out.println("Invalid date");
-							}
-						} else if (response.equalsIgnoreCase("res")) {
-							try {
-								System.out.println("Room number");
-								String roomNumber = scn.nextLine();
 
-								System.out.println("Start date");
-								String startDate = scn.nextLine();
-								java.util.Date utilDate;
-								utilDate = formattedDate.parse(startDate);
-								Date sqlDate = new Date(utilDate.getTime());
+							} else if (response.equalsIgnoreCase("stays")) {
+								String query = "select roomnumber, startdate, enddate from roomoccupancy ro JOIN room USING (roomid) WHERE ro.guestid = ? AND enddate IS NOT NULL";
+								PreparedStatement ps = c.prepareStatement(query);
+								ps.setInt(1, guestId);
+								ResultSet rs = ps.executeQuery();
+								while (rs.next()) {
+									System.out.println(
+											rs.getString(1) + " || " + rs.getString(2) + "  TO  " + rs.getString(3));
+								}
 
-								System.out.println("End date");
-								String endDate = scn.nextLine();
-								java.util.Date utilDate2 = formattedDate.parse(endDate);
-								Date sqlDate2 = new Date(utilDate.getTime());
+							} else if (response.equalsIgnoreCase("cancel")) {
+									System.out.println("For date");
+									String startDate = scn.nextLine();
+									java.util.Date utilDate;
+									utilDate = formattedDate.parse(startDate);
+									Date sqlDate = new Date(utilDate.getTime());
 
-								// TODO Call method
+									// TODO call method
 
-							} catch (ParseException e) {
-								System.out.println("Invalid date");
-							} /*
-								 * catch (SQLException e) { System.out.println("Already reserved"); } //
-								 */
-						} else if (response.equalsIgnoreCase("wait")) {
-							try {
-								System.out.println("Room number");
-								String roomNumber = scn.nextLine();
-
-								System.out.println("For date");
-								String startDate = scn.nextLine();
-								java.util.Date utilDate;
-								utilDate = formattedDate.parse(startDate);
-								Date sqlDate = new Date(utilDate.getTime());
+							} else if (response.equalsIgnoreCase("pass")) {
+								System.out.println("New password");
+								String pass = scn.nextLine();
 
 								// TODO call method
-							} catch (ParseException e) {
-								System.out.println("Invalid date");
-							}
 
-						} else if (response.equalsIgnoreCase("viewres")) {
-							String query = "select roomnumber, startdate, enddate from reservation res JOIN room r USING (roomid) WHERE res.guestid = ?";
-							PreparedStatement ps = c.prepareStatement(query);
-							ps.setInt(1, guestId);
-							ResultSet rs = ps.executeQuery();
-							while (rs.next()) {
-								System.out.println(
-										rs.getString(1) + " || " + rs.getString(2) + "  TO  " + rs.getString(3));
-							}
+							} else if (response.equalsIgnoreCase("deac")) {
 
-						} else if (response.equalsIgnoreCase("stays")) {
-							String query = "select roomnumber, startdate, enddate from roomoccupancy ro JOIN room USING (roomid) WHERE ro.guestid = ? AND enddate IS NOT NULL";
-							PreparedStatement ps = c.prepareStatement(query);
-							ps.setInt(1, guestId);
-							ResultSet rs = ps.executeQuery();
-							while (rs.next()) {
-								System.out.println(
-										rs.getString(1) + " || " + rs.getString(2) + "  TO  " + rs.getString(3));
-							}
-
-						} else if (response.equalsIgnoreCase("cancel")) {
-							try {
-								System.out.println("For date");
-								String startDate = scn.nextLine();
-								java.util.Date utilDate;
-								utilDate = formattedDate.parse(startDate);
-								Date sqlDate = new Date(utilDate.getTime());
-
-								// TODO call method
-							} catch (ParseException e) {
-								System.out.println("Invalid date");
-							}
-
-						} else if (response.equalsIgnoreCase("pass")) {
-							System.out.println("New password");
-							String pass = scn.nextLine();
-
-							// TODO call method
-
-						} else if (response.equalsIgnoreCase("deac")) {
-
-							System.out.println("Are you sure? (y/n)");
-							String confirm = scn.nextLine();
-							if (confirm.equalsIgnoreCase("y")) {
-								// TODO call method
-							} else {
-								System.out.println("Deactivation canceled");
-							}
-						} else if (response.equalsIgnoreCase("exit")) {
-							break;
-						} else {
-							System.out.println("Invalid operation");
-						}
-
-					} else if (appType.equalsIgnoreCase("e")) {
-
-						int employeeId = getId(username, "employee", "username");
-						System.out.println(
-								"create guest(create) || check in guest(checkin) || modify reservation(mod) || "
-										+ "check out guest(checkout) || produce bill(bill) || record payment(pay)"
-										+ "modify password(pass) || (exit)");
-						String response = "stays";// scn.nextLine();
-
-						if (response.equalsIgnoreCase("exit"))
-							break;
-						else if (response.equalsIgnoreCase("create")) {
-
-							System.out.println("Guest username");
-							String gusername = "myuser";// scn.nextLine();
-							System.out.println("Guest password");
-							String gpassword = "password";// scn.nextLine();
-
-							System.out.println("Guest name");
-							String name = "the name";// scn.nextLine();
-							System.out.println("Guest email");
-							String email = "testemail";// scn.nextLine();
-							System.out.println("Guest phone");
-							String phone = "1111111111";// scn.nextLine();
-							System.out.println("Guest address");
-							String address = "123";// scn.nextLine();
-
-							// TODO call
-						} else if (response.equalsIgnoreCase("checkin")) {
-
-							System.out.println("From reservation(r) or scratch(s)");
-							String type = "r";// scn.nextLine();
-							if (type.equalsIgnoreCase("r")) {
-
-								System.out.println("Reservation id");
-								String resId = "1";// scn.nextLine();
-							} else if (type.equalsIgnoreCase("s")) {
-
-								System.out.println("Guest username");
-								String gusername = "myuser";// scn.nextLine();
-								System.out.println("Room");
-								String room = "101";// scn.nextLine();
-								// TODO
+								System.out.println("Are you sure? (y/n)");
+								String confirm = scn.nextLine();
+								if (confirm.equalsIgnoreCase("y")) {
+									// TODO call method
+								} else {
+									System.out.println("Deactivation canceled");
+								}
+							} else if (response.equalsIgnoreCase("exit")) {
+								break;
 							} else {
 								System.out.println("Invalid operation");
 							}
-						} else if (response.equalsIgnoreCase("mod")) {
-							System.out.println("Reservation id");
-							String resId = "1";// scn.nextLine();
-							System.out.println("Room");
-							String room = "101";// scn.nextLine();
-							System.out.println("Start date(DD-MM-YYYY");
-							String start = "01-01-2019";// scn.nextLine();
-							System.out.println("End date(DD-MM-YYYY");
-							String end = "01-03-2019";// scn.nextLine();
 
-						} else if (response.equalsIgnoreCase("checkout")) {
+						} else if (appType.equalsIgnoreCase("e")) {
 
-							System.out.println("Guest username");
-							String gusername = "myuser";// scn.nextLine();
-							System.out.println("Payment type (credit, cash, cheque");
-							String payType = "test";// scn.nextLine();
-							while (payType.equalsIgnoreCase("credit") || payType.equalsIgnoreCase("cash")
-									|| payType.equalsIgnoreCase("cheque")) {
+							int employeeId = getId(username, "employee", "username");
+							System.out.println(
+									"create guest(create) || check in guest(checkin) || modify reservation(mod) || "
+											+ "check out guest(checkout) || produce bill(bill) || record payment(pay)"
+											+ "modify password(pass) || (exit)");
+							String response = "stays";// scn.nextLine();
+
+							if (response.equalsIgnoreCase("exit"))
+								break;
+							else if (response.equalsIgnoreCase("create")) {
+
+								System.out.println("Guest username");
+								String gusername = "myuser";// scn.nextLine();
+								System.out.println("Guest password");
+								String gpassword = "password";// scn.nextLine();
+
+								System.out.println("Guest name");
+								String name = "the name";// scn.nextLine();
+								System.out.println("Guest email");
+								String email = "testemail";// scn.nextLine();
+								System.out.println("Guest phone");
+								String phone = "1111111111";// scn.nextLine();
+								System.out.println("Guest address");
+								String address = "123";// scn.nextLine();
+
+								// TODO call
+							} else if (response.equalsIgnoreCase("checkin")) {
+
+								System.out.println("From reservation(r) or scratch(s)");
+								String type = "r";// scn.nextLine();
+								if (type.equalsIgnoreCase("r")) {
+
+									System.out.println("Reservation id");
+									String resId = "1";// scn.nextLine();
+								} else if (type.equalsIgnoreCase("s")) {
+
+									System.out.println("Guest username");
+									String gusername = "myuser";// scn.nextLine();
+									System.out.println("Room");
+									String room = "101";// scn.nextLine();
+									// TODO
+								} else {
+									System.out.println("Invalid operation");
+								}
+							} else if (response.equalsIgnoreCase("mod")) {
+								System.out.println("Reservation id");
+								String resId = "1";// scn.nextLine();
+								System.out.println("Room");
+								String room = "101";// scn.nextLine();
+								System.out.println("Start date(DD-MM-YYYY");
+								String start = "01-01-2019";// scn.nextLine();
+								System.out.println("End date(DD-MM-YYYY");
+								String end = "01-03-2019";// scn.nextLine();
+
+							} else if (response.equalsIgnoreCase("checkout")) {
+
+								System.out.println("Guest username");
+								String gusername = "myuser";// scn.nextLine();
 								System.out.println("Payment type (credit, cash, cheque");
-								payType = "cheque";// scn.nextLine();
+								String payType = "test";// scn.nextLine();
+								while (payType.equalsIgnoreCase("credit") || payType.equalsIgnoreCase("cash")
+										|| payType.equalsIgnoreCase("cheque")) {
+									System.out.println("Payment type (credit, cash, cheque");
+									payType = "cheque";// scn.nextLine();
+								}
+							} else if (response.equalsIgnoreCase("bill")) {
+								System.out.println("Payment id");
+								String payId = "1";// scn.nextLine();
+							} else if (response.equalsIgnoreCase("pass")) {
+								System.out.println("New password");
+								String pass = scn.nextLine();
+
+								// TODO call method
+
+							} else {
+								System.out.println("Invalid operation");
 							}
-						} else if (response.equalsIgnoreCase("bill")) {
-							System.out.println("Payment id");
-							String payId = "1";// scn.nextLine();
-						} else if (response.equalsIgnoreCase("pass")) {
-							System.out.println("New password");
-							String pass = scn.nextLine();
 
-							// TODO call method
+						} else if (appType.equalsIgnoreCase("m")) {
+							int employeeId = getId(username, "employee", "username");
 
-						} else {
-							System.out.println("Invalid operation");
+							System.out.println("review occupancy rate(occupancy) || review revenue (revenue) || "
+									+ "view upcomming reservation(res) || see canceled reservations (seecancel) ||"
+									+ "create employee(createemp) || edit employee (editemp) || "
+									+ "disable employee(disableemp) || enable employee (enableemp) || create room (createroom) || "
+									+ "set rates(setrate) || set seasonal prices (setseasonal) || see guests (guests) || authorize guest(authorize) ||"
+									+ "deauthorize guest (deauthorize) || " + "modify password(pass) || (exit)");
+							String response = "stays";// scn.nextLine();
+
+							if (response.equalsIgnoreCase("exit"))
+								break;
+							else if (response.equalsIgnoreCase("occupancy")) {
+
+							} else if (response.equalsIgnoreCase("revenue")) {
+
+							} else if (response.equalsIgnoreCase("res")) {
+
+							} else if (response.equalsIgnoreCase("seecancel")) {
+
+							} else if (response.equalsIgnoreCase("createemp")) {
+
+							} else if (response.equalsIgnoreCase("editemp")) {
+
+							} else if (response.equalsIgnoreCase("disableemp")) {
+
+							} else if (response.equalsIgnoreCase("enableemp")) {
+
+							} else if (response.equalsIgnoreCase("createroom")) {
+
+							} else if (response.equalsIgnoreCase("setrate")) {
+
+							} else if (response.equalsIgnoreCase("setseasonal")) {
+
+							} else if (response.equalsIgnoreCase("guests")) {
+
+							} else if (response.equalsIgnoreCase("authorize")) {
+
+							} else if (response.equalsIgnoreCase("deauthorize")) {
+
+							} else if (response.equalsIgnoreCase("pass")) {
+								System.out.println("New password");
+								String pass = scn.nextLine();
+
+								// TODO call method
+
+							} else {
+								System.out.println("Invalid operation");
+							}
 						}
-
-					} else if (appType.equalsIgnoreCase("m")) {
-						int employeeId = getId(username, "employee", "username");
-
-						System.out.println("review occupancy rate(occupancy) || review revenue (revenue) || "
-								+ "view upcomming reservation(res) || see canceled reservations (seecancel) ||"
-								+ "create employee(createemp) || edit employee (editemp) || "
-								+ "disable employee(disableemp) || enable employee (enableemp) || create room (createroom) || "
-								+ "set rates(setrate) || set seasonal prices (setseasonal) || see guests (guests) || authorize guest(authorize) ||"
-								+ "deauthorize guest (deauthorize) || " + "modify password(pass) || (exit)");
-						String response = "stays";// scn.nextLine();
-
-						if (response.equalsIgnoreCase("exit"))
-							break;
-						else if (response.equalsIgnoreCase("occupancy")) {
-
-						} else if (response.equalsIgnoreCase("revenue")) {
-
-						} else if (response.equalsIgnoreCase("res")) {
-
-						} else if (response.equalsIgnoreCase("seecancel")) {
-
-						} else if (response.equalsIgnoreCase("createemp")) {
-
-						} else if (response.equalsIgnoreCase("editemp")) {
-
-						} else if (response.equalsIgnoreCase("disableemp")) {
-
-						} else if (response.equalsIgnoreCase("enableemp")) {
-
-						} else if (response.equalsIgnoreCase("createroom")) {
-
-						} else if (response.equalsIgnoreCase("setrate")) {
-
-						} else if (response.equalsIgnoreCase("setseasonal")) {
-
-						} else if (response.equalsIgnoreCase("guests")) {
-
-						} else if (response.equalsIgnoreCase("authorize")) {
-
-						} else if (response.equalsIgnoreCase("deauthorize")) {
-
-						} else if (response.equalsIgnoreCase("pass")) {
-							System.out.println("New password");
-							String pass = scn.nextLine();
-
-							// TODO call method
-
-						} else {
-							System.out.println("Invalid operation");
-						}
+					}catch (ParseException e) {
+						System.out.println("Invalid date");
 					}
+					catch (SQLException e) { 
+						switch(e.getErrorCode()) {
+						case 2290: System.out.println("End date cannot be before start date");
+						break;
+						case 20000: System.out.println("Reservation already exists for that time period");
+						break;
+							default: System.out.println("Invalid input "+e.getErrorCode()+"\n"+e.getMessage());
+						}
+					} 
+					
 				}
 			}
 		} catch (SQLException e) {
