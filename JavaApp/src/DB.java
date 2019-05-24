@@ -30,7 +30,7 @@ public class DB {
 		System.out.println("Connected");
 		return c;
 	}
-
+	private static String deletelater = "cancel";
 	public static void main(String[] args) {
 		try {
 			boolean loop = true;
@@ -38,7 +38,8 @@ public class DB {
 				c = getConnection();
 				System.out.println("Creater guest account(create) || Guest(g) || employee(e) || manager(m)?");
 				String appType = "g";// scn.nextLine();
-				if (!(appType.equalsIgnoreCase("g") || appType.equalsIgnoreCase("e") || appType.equalsIgnoreCase("m") || appType.equalsIgnoreCase("create")))
+				if (!(appType.equalsIgnoreCase("g") || appType.equalsIgnoreCase("e") || appType.equalsIgnoreCase("m")
+						|| appType.equalsIgnoreCase("create")))
 					continue;
 
 				System.out.println("Password:");
@@ -57,76 +58,76 @@ public class DB {
 							System.out.println("view rooms(rooms) || make reservation(res) || add to waitlist(wait) || "
 									+ "view reservations(viewres) || view previous stays(stays) || cancel reservation (cancel) || "
 									+ "modify password(pass) || deactive account (deac) || (exit)");
-							String response = "wait";// scn.nextLine();
+							String response = deletelater;// scn.nextLine();
 
 							if (response.equalsIgnoreCase("exit"))
 								break;
 							else if (response.equalsIgnoreCase("rooms")) {
 								System.out.println("Date (DD-MM-YYYY)");
 								String dateRoom = "29-08-2012";// scn.nextLine();
-									java.util.Date utilDate = formattedDate.parse(dateRoom);
-									Date sqlDate = new Date(utilDate.getTime());
-									//Just reverse the < >
-									String roomReservationJoin = "select unique roomnumber, dailyrate from reservation r JOIN room ro USING (roomid) WHERE ? > startdate AND ? < enddate";
-									String roomQuery = "select unique roomnumber, dailyrate from room MINUS "
-											+ roomReservationJoin;
-									PreparedStatement ps = c.prepareStatement(roomQuery);
-									ps.setDate(1, sqlDate);
-									ps.setDate(2, sqlDate);
-									ResultSet rs = ps.executeQuery();
-									while (rs.next()) {
-										System.out.println(rs.getString(1) + " || $" + rs.getString(2));
-									}
+								java.util.Date utilDate = formattedDate.parse(dateRoom);
+								Date sqlDate = new Date(utilDate.getTime());
+								// Just reverse the < >
+								String roomReservationJoin = "select unique roomnumber, dailyrate from reservation r JOIN room ro USING (roomid) WHERE ? > startdate AND ? < enddate";
+								String roomQuery = "select unique roomnumber, dailyrate from room MINUS "
+										+ roomReservationJoin;
+								PreparedStatement ps = c.prepareStatement(roomQuery);
+								ps.setDate(1, sqlDate);
+								ps.setDate(2, sqlDate);
+								ResultSet rs = ps.executeQuery();
+								while (rs.next()) {
+									System.out.println(rs.getString(1) + " || $" + rs.getString(2));
+								}
 							} else if (response.equalsIgnoreCase("res")) {
-									System.out.println("Room number");
-									String roomNumber = "103";//scn.nextLine();
+								System.out.println("Room number");
+								String roomNumber = "103";// scn.nextLine();
 
-									System.out.println("Start date (DD-MM-YYYY)");
-									String startDate = "01-01-2010";//scn.nextLine();
-									java.util.Date utilDate;
-									utilDate = formattedDate.parse(startDate);
-									Date sqlDate = new Date(utilDate.getTime());
+								System.out.println("Start date (DD-MM-YYYY)");
+								String startDate = "01-01-2010";// scn.nextLine();
+								java.util.Date utilDate;
+								utilDate = formattedDate.parse(startDate);
+								Date sqlDate = new Date(utilDate.getTime());
 
-									System.out.println("End date (DD-MM-YYYY)");
-									String endDate = "01-01-2010";//scn.nextLine();
-									java.util.Date utilDate2 = formattedDate.parse(endDate);
-									Date sqlDate2 = new Date(utilDate2.getTime());
+								System.out.println("End date (DD-MM-YYYY)");
+								String endDate = "01-01-2010";// scn.nextLine();
+								java.util.Date utilDate2 = formattedDate.parse(endDate);
+								Date sqlDate2 = new Date(utilDate2.getTime());
 
-									String call = "call guestPackage.addReservation(?,?,?,?)";
-									CallableStatement stmt = c.prepareCall(call);
-									stmt.setInt(1, guestId);
-									stmt.setInt(2, getId(roomNumber, "room","roomnumber"));
-									stmt.setDate(3, sqlDate);
-									stmt.setDate(4, sqlDate2);
+								String call = "call guestPackage.addReservation(?,?,?,?)";
+								CallableStatement stmt = c.prepareCall(call);
+								stmt.setInt(1, guestId);
+								stmt.setInt(2, getId(roomNumber, "room", "roomnumber"));
+								stmt.setDate(3, sqlDate);
+								stmt.setDate(4, sqlDate2);
 
-									stmt.execute();
-									
+								stmt.execute();
+
 							} else if (response.equalsIgnoreCase("wait")) {
-									System.out.println("Room number");
-									String roomNumber = "103";//scn.nextLine();
+								System.out.println("Room number");
+								String roomNumber = "103";// scn.nextLine();
 
-									System.out.println("Start date (DD-MM-YYYY)");
-									String startDate = "01-01-2010";//scn.nextLine();
-									java.util.Date utilDate;
-									utilDate = formattedDate.parse(startDate);
-									Date sqlDate = new Date(utilDate.getTime());
+								System.out.println("Start date (DD-MM-YYYY)");
+								String startDate = "01-01-2010";// scn.nextLine();
+								java.util.Date utilDate;
+								utilDate = formattedDate.parse(startDate);
+								Date sqlDate = new Date(utilDate.getTime());
 
-									System.out.println("End date (DD-MM-YYYY)");
-									String endDate = "01-01-2010";//scn.nextLine();
-									java.util.Date utilDate2 = formattedDate.parse(endDate);
-									Date sqlDate2 = new Date(utilDate2.getTime());
+								System.out.println("End date (DD-MM-YYYY)");
+								String endDate = "01-01-2010";// scn.nextLine();
+								java.util.Date utilDate2 = formattedDate.parse(endDate);
+								Date sqlDate2 = new Date(utilDate2.getTime());
 
-									String call = "call guestPackage.addWaitlist(?,?,?,?)";
-									CallableStatement stmt = c.prepareCall(call);
-									stmt.setInt(1, guestId);
-									stmt.setInt(2, getId(roomNumber, "room","roomnumber"));
-									stmt.setDate(3, sqlDate);
-									stmt.setDate(4, sqlDate2);
+								String call = "call guestPackage.addWaitlist(?,?,?,?)";
+								CallableStatement stmt = c.prepareCall(call);
+								stmt.setInt(1, guestId);
+								stmt.setInt(2, getId(roomNumber, "room", "roomnumber"));
+								stmt.setDate(3, sqlDate);
+								stmt.setDate(4, sqlDate2);
 
-									stmt.execute();
+								stmt.execute();
 
 							} else if (response.equalsIgnoreCase("viewres")) {
-								String query = "select roomnumber, startdate, enddate from reservation res JOIN room r USING (roomid) WHERE res.guestid = ?";
+								String query = "select roomnumber, startdate, enddate from reservation res JOIN room r USING (roomid) WHERE res.guestid = ? AND canceled = 0";
 								PreparedStatement ps = c.prepareStatement(query);
 								ps.setInt(1, guestId);
 								ResultSet rs = ps.executeQuery();
@@ -146,13 +147,22 @@ public class DB {
 								}
 
 							} else if (response.equalsIgnoreCase("cancel")) {
-									System.out.println("For date");
-									String startDate = scn.nextLine();
-									java.util.Date utilDate;
-									utilDate = formattedDate.parse(startDate);
-									Date sqlDate = new Date(utilDate.getTime());
+								System.out.println("Room number");
+								String roomNumber = "100";// scn.nextLine();
 
-									// TODO call method
+								System.out.println("For date (DD-MM-YYYY)");
+								String startDate = "15-07-2019";//scn.nextLine();
+								java.util.Date utilDate;
+								utilDate = formattedDate.parse(startDate);
+								Date sqlDate = new Date(utilDate.getTime());
+
+								String call = "call guestPackage.cancelReservation(?,?,?)";
+								CallableStatement stmt = c.prepareCall(call);
+								stmt.setInt(1, guestId);
+								stmt.setInt(2, getId(roomNumber, "room", "roomnumber"));
+								stmt.setDate(3, sqlDate);
+
+								stmt.execute();
 
 							} else if (response.equalsIgnoreCase("pass")) {
 								System.out.println("New password");
@@ -306,23 +316,30 @@ public class DB {
 								System.out.println("Invalid operation");
 							}
 						}
-					}catch (ParseException e) {
+					} catch (ParseException e) {
 						System.out.println("Invalid date");
-					}
-					catch (SQLException e) { 
-						switch(e.getErrorCode()) {
-						case 2290: System.out.println("End date cannot be before start date");
-						break;
-						case 20000: System.out.println("Reservation already exists for that time period");
-						break;
-							default: System.out.println("Invalid input "+e.getErrorCode()+"\n"+e.getMessage());
+					} catch (SQLException e) {
+						switch (e.getErrorCode()) {
+						case 20001:
+							System.out.println("End date cannot be before start date");
+							break;
+						case 20000:
+							System.out.println("Reservation already exists for that time period");
+							break;
+						case 20002:
+							System.out.println("Too late to cancel reservation");
+							break;
+						case 20003:
+							System.out.println("No reservation found");
+							break;
+						default:
+							System.out.println("Invalid input " + e.getErrorCode() + "\n" + e.getMessage());
 						}
-					} 
-					
+					}
+
 				}
 			}
 		} catch (SQLException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 

@@ -4,11 +4,16 @@
 
 
 
+
 CREATE OR REPLACE PACKAGE exceptions AS
     reservation_exists exception;
     enddate_before_startdate exception;
+    too_late exception;
+    no_reservations exception;
     pragma exception_init(reservation_exists,-20000);
     pragma exception_init(enddate_before_startdate,-20001);
+    pragma exception_init(too_late,-20002);
+    pragma exception_init(no_reservations,-20003);
 END exceptions;
 /
 CREATE OR REPLACE TRIGGER reservationNotDuplicate BEFORE INSERT on RESERVATION FOR EACH ROW
@@ -27,10 +32,11 @@ END;
 CREATE OR REPLACE PACKAGE guestPackage AS
     PROCEDURE addReservation(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, startDate IN reservation.startdate%type, endDate IN reservation.enddate%type);
     PROCEDURE addWaitlist(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, startDate IN reservation.startdate%type, endDate IN reservation.enddate%type);
-   
-    PROCEDURE modifyPassword(guestId IN guest.guestId%type, pass IN guest.password%type);
     PROCEDURE deactivateGuest(guestId IN guest.guestId%type);
-    PROCEDURE cancelReservation(guestId IN reservation.guestId%type, reservationid IN reservation.reservationid%type);
+    
+    
+     PROCEDURE modifyPassword(guestId IN guest.guestId%type, pass IN guest.password%type);
+    PROCEDURE cancelReservation(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, fordate IN reservation.startdate%type);
 END guestPackage;
 /
 CREATE OR REPLACE PACKAGE BODY guestPackage AS
@@ -38,8 +44,8 @@ CREATE OR REPLACE PACKAGE BODY guestPackage AS
         CHECK_CONSTRAINT_VIOLATED EXCEPTION;
         PRAGMA EXCEPTION_INIT(CHECK_CONSTRAINT_VIOLATED, -2290);
     BEGIN
-        INSERT INTO reservation(reservationid, guestid, roomid, startdate, enddate, canceled) 
-            VALUES (reservation_seq.NEXTVAL, guestid, roomid, startdate, enddate, 0);
+        INSERT INTO reservation(guestid, roomid, startdate, enddate) 
+            VALUES (guestid, roomid, startdate, enddate);
         EXCEPTION
             WHEN CHECK_CONSTRAINT_VIOLATED THEN  
                 raise exceptions.enddate_before_startdate;
@@ -56,6 +62,31 @@ CREATE OR REPLACE PACKAGE BODY guestPackage AS
                 raise exceptions.enddate_before_startdate;
     END;
     
+    PROCEDURE cancelReservation(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, fordate IN reservation.startdate%type) AS
+        dateAtSix Date;
+        reservationid NUMBER;
+    BEGIN
+        dbms_output.put_line('test');
+        SELECT reservationid INTO cancelReservation.reservationid 
+            FROM reservation r WHERE r.roomid = cancelReservation.roomid
+            AND cancelReservation.fordate < r.enddate AND cancelReservation.fordate > r.startdate
+            AND r.canceled = 0
+            AND r.guestid = cancelReservation.guestid;
+            
+        select TO_DATE(
+                  TO_CHAR( r.startDate, 'yyyy-mm-dd' ) || ' 18:00:00',
+                  'yyyy-mm-dd hh24:mi:ss'
+                ) into dateAtSix FROM reservation r WHERE r.reservationid = cancelReservation.reservationid
+                AND r.canceled = 0;
+        IF SYSDATE < dateAtSix THEN
+            UPDATE reservation SET canceled = 1 WHERE reservationid = cancelReservation.reservationid;
+        ELSE
+            RAISE exceptions.too_late;
+        END IF;
+    EXCEPTION
+        when NO_DATA_FOUND THEN
+            raise exceptions.no_reservations;
+    END;
     
     
     PROCEDURE modifyPassword(guestId IN guest.guestId%type, pass IN guest.password%type) AS
@@ -69,18 +100,4 @@ CREATE OR REPLACE PACKAGE BODY guestPackage AS
     END;
     
     
-    PROCEDURE cancelReservation(guestId IN reservation.guestId%type, reservationid IN reservation.reservationid%type) AS
-        dateAtSix Date;
-        too_late exception;
-    BEGIN
-        select TO_DATE(
-                  TO_CHAR( r.startDate, 'yyyy-mm-dd' ) || ' 18:00:00',
-                  'yyyy-mm-dd hh24:mi:ss'
-                ) into dateAtSix FROM reservation r WHERE r.reservationid = reservationid;
-        IF SYSDATE < dateAtSix THEN
-            UPDATE reservation SET canceled = 0 WHERE reservationid = cancelReservation.reservationid;
-        ELSE
-            RAISE too_late;
-        END IF;
-    END;
 END guestPackage;

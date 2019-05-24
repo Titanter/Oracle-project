@@ -25,7 +25,7 @@ CREATE TABLE employee (
 
 -- Table: guest
 CREATE TABLE guest (
-    guestid number(5,0)  NULL,
+    guestid number(5,0) DEFAULT guest_seq.NEXTVAL  NULL,
     name varchar2(30)  NOT NULL,
     email varchar2(30)  NOT NULL,
     phone char(10)  NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE guest (
 
 -- Table: payment
 CREATE TABLE payment (
-    paymentid number(5,0)  NULL,
+    paymentid number(5,0) DEFAULT payment_seq.NEXTVAL  NULL,
     type varchar2(10)  NOT NULL,
     amount number(12,2)  NOT NULL,
     CONSTRAINT paymenttype CHECK (type IN ('credit', 'cash', 'cheque')),
@@ -48,7 +48,7 @@ CREATE TABLE payment (
 
 -- Table: rating
 CREATE TABLE rating (
-    ratingid number(5,0)  NULL,
+    ratingid number(5,0) DEFAULT rating_seq.NEXTVAL  NULL,
     roomid number(5,0)  NOT NULL,
     guestid number(5,0)  NOT NULL,
     score number(1,0)  NOT NULL CHECK (score < 6),
@@ -59,19 +59,19 @@ CREATE TABLE rating (
 
 -- Table: reservation
 CREATE TABLE reservation (
-    reservationid number(5,0)  NULL,
+    reservationid number(5,0) DEFAULT reservation_seq.NEXTVAL  NULL,
     guestid number(5,0)  NULL,
     roomid number(5,0)  NULL,
     startdate date  NOT NULL,
     enddate date  NOT NULL,
-    canceled CHAR(1) NOT NULL,
+    canceled CHAR(1) DEFAULT '0' NOT NULL,
     CONSTRAINT reservation_pk PRIMARY KEY (reservationid),
     CONSTRAINT valid_date_res CHECK(startdate <= enddate)
 ) ;
 
 -- Table: room
 CREATE TABLE room (
-    roomid number(5,0)  NULL,
+    roomid number(5,0) DEFAULT room_seq.NEXTVAL  NULL,
     roomnumber CHAR(3) UNIQUE NOT NULL,
     beds NUMBER(2,0)  NOT NULL,
     specialization varchar2(10)  NULL,
