@@ -1,11 +1,11 @@
 DROP SEQUENCE guest_seq;
- CREATE SEQUENCE guest_seq minvalue 10;
+ CREATE SEQUENCE guest_seq;
 DROP SEQUENCE employee_seq;
  CREATE SEQUENCE employee_seq;
 DROP SEQUENCE room_seq;
  CREATE SEQUENCE room_seq;
 DROP SEQUENCE reservation_seq;
- CREATE SEQUENCE reservation_seq minvalue 10;
+ CREATE SEQUENCE reservation_seq;
 DROP SEQUENCE rating_seq;
  CREATE SEQUENCE rating_seq;
 DROP SEQUENCE payment_seq;

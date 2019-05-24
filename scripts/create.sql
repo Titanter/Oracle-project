@@ -14,7 +14,7 @@ DROP TABLE waitlist CASCADE CONSTRAINTS;
 DROP TABLE employee CASCADE CONSTRAINTS;
 
 CREATE TABLE employee (
-    employeeid number(5,0)  NULL,
+    employeeid number(5,0) DEFAULT employee_seq.NEXTVAL NULL,
     name varchar2(30)  NOT NULL,
     manager char(1)  DEFAULT 0 NOT NULL,
     username varchar2(30) UNIQUE NULL,
