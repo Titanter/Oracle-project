@@ -3,8 +3,15 @@
 --Trigger auto add to reservation from waitlist
 
 
-
-
+CREATE OR REPLACE FUNCTION guestLogin(username IN guest.username%type, password IN guest.password%type) return number AS
+BEGIN
+    IF guestPackage.login(username, password) = true THEN
+        RETURN 1;
+    ELSE
+        RETURN 0;
+    END IF;
+END;
+/
 CREATE OR REPLACE PACKAGE exceptions AS
     reservation_exists exception;
     enddate_before_startdate exception;
@@ -30,16 +37,26 @@ BEGIN
 END;
 /
 CREATE OR REPLACE PACKAGE guestPackage AS
+    FUNCTION login(username IN guest.username%type, password IN guest.password%type) return boolean;
     PROCEDURE addReservation(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, startDate IN reservation.startdate%type, endDate IN reservation.enddate%type);
     PROCEDURE addWaitlist(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, startDate IN reservation.startdate%type, endDate IN reservation.enddate%type);
     PROCEDURE deactivateGuest(guestId IN guest.guestId%type);
-    
-    
-     PROCEDURE modifyPassword(guestId IN guest.guestId%type, pass IN guest.password%type);
+    PROCEDURE modifyPassword(guestId IN guest.guestId%type, pass IN guest.password%type);
     PROCEDURE cancelReservation(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, fordate IN reservation.startdate%type);
 END guestPackage;
 /
 CREATE OR REPLACE PACKAGE BODY guestPackage AS
+    FUNCTION login(username IN guest.username%type, password IN guest.password%type) RETURN boolean AS
+        c binary_integer;
+    BEGIN
+    SELECT COUNT(*) INTO c FROM guest g WHERE g.username = login.username AND g.password = login.password;
+        IF c > 0 THEN
+            return true;
+        ELSE 
+            return false;
+        END IF;
+    END;
+    
     PROCEDURE addReservation(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, startDate IN reservation.startdate%type, endDate IN reservation.enddate%type) AS
         CHECK_CONSTRAINT_VIOLATED EXCEPTION;
         PRAGMA EXCEPTION_INIT(CHECK_CONSTRAINT_VIOLATED, -2290);
@@ -91,12 +108,12 @@ CREATE OR REPLACE PACKAGE BODY guestPackage AS
     
     PROCEDURE modifyPassword(guestId IN guest.guestId%type, pass IN guest.password%type) AS
     BEGIN
-        UPDATE guest SET password = pass WHERE guest.guestId = guestId;
+        UPDATE guest SET password = pass WHERE guest.guestId = modifyPassword.guestId;
     END;
     
     PROCEDURE deactivateGuest(guestId IN guest.guestId%type) AS
     BEGIN
-        UPDATE guest SET active = 0 WHERE guest.guestId = guestId;
+        UPDATE guest SET active = 0 WHERE guest.guestId = deactivateGuest.guestId;
     END;
     
     
