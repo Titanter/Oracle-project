@@ -40,6 +40,10 @@ BEGIN
     END IF;
 END;
 /
+--Remove a reservation when account is deactivated
+CREATE OR REPLACE TRIGGER removeReservation BEFORE 
+
+
 CREATE OR REPLACE PACKAGE guestPackage AS
     FUNCTION loginGuest(username IN guest.username%type, password IN guest.password%type) return boolean;
     PROCEDURE addReservation(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, startDate IN reservation.startdate%type, endDate IN reservation.enddate%type);
@@ -119,6 +123,5 @@ CREATE OR REPLACE PACKAGE BODY guestPackage AS
     BEGIN
         UPDATE guest SET active = 0 WHERE guest.guestId = deactivateGuest.guestId;
     END;
-    
     
 END guestPackage;
