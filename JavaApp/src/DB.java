@@ -39,7 +39,7 @@ public class DB {
 			while (loop) {
 				c = getConnection();
 				System.out.println("Creater guest account(create) || Guest(g) || employee(e) || manager(m)?");
-				String appType = "e";// scn.nextLine();
+				String appType = "m";// scn.nextLine();
 				if (!(appType.equalsIgnoreCase("g") || appType.equalsIgnoreCase("e") || appType.equalsIgnoreCase("m")
 						|| appType.equalsIgnoreCase("create")))
 					continue;
@@ -286,7 +286,32 @@ public class DB {
 								System.out.println("Invalid operation");
 							}
 
-						} else if (appType.equalsIgnoreCase("m")) {
+						} 
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						
+						else if (appType.equalsIgnoreCase("m")) {
+							loop = false;
 							int employeeId = getId(username, "employee", "username");
 
 							System.out.println("review occupancy rate(occupancy) || review revenue (revenue) || "
@@ -295,16 +320,50 @@ public class DB {
 									+ "disable employee(disableemp) || enable employee (enableemp) || create room (createroom) || "
 									+ "set rates(setrate) || set seasonal prices (setseasonal) || see guests (guests) || authorize guest(authorize) ||"
 									+ "deauthorize guest (deauthorize) || " + "modify password(pass) || (exit)");
-							String response = "stays";// scn.nextLine();
+							String response = "occupancy";// scn.nextLine();
 
 							if (response.equalsIgnoreCase("exit"))
 								break;
 							else if (response.equalsIgnoreCase("occupancy")) {
+								System.out.println("For year");
+								String year = "2017";// scn.nextLine();
+								
+								String query = "select COUNT(*) from roomoccupancy \r\n" + 
+										"WHERE (select to_char(enddate, 'YYYY') from dual) >= ?\r\n" + 
+										"AND (select to_char(startdate, 'YYYY') from dual) <= ?";
+								PreparedStatement ps = c.prepareStatement(query);
+								ps.setString(1, year);
+								ps.setString(2, year);
+								
+								ResultSet rs = ps.executeQuery();
+								if(rs.next())
+									System.out.println(rs.getString(1) +" stays");
+								else 
+									System.out.println("There were no stays");
+								
 
 							} else if (response.equalsIgnoreCase("revenue")) {
-
-							} else if (response.equalsIgnoreCase("res")) {
-
+								System.out.println("For year");
+								String year = "2019";// scn.nextLine();
+								
+								String query = "SELECT (enddate-startdate + 1) * r.dailyrate FROM roomoccupancy ro\r\n" + 
+										"    JOIN room r USING (roomid)\r\n" + 
+										"    WHERE (select to_char(enddate, 'YYYY') from dual) = ?";
+								PreparedStatement ps = c.prepareStatement(query);
+								ps.setString(1, year);
+								
+								ResultSet rs = ps.executeQuery();
+								if(rs.next())
+								System.out.println("$"+rs.getString(1));
+								else 
+									System.out.println("No money");
+							} else if (response.equalsIgnoreCase("res")) {								
+								String query = "SELECT COUNT(*) FROM reservation r \r\n" + 
+										"    WHERE r.canceled = 0 AND r.startdate > SYSDATE";
+								PreparedStatement ps = c.prepareStatement(query);
+								ps.setString(1, year);
+								
+								ResultSet rs = ps.executeQuery();
 							} else if (response.equalsIgnoreCase("seecancel")) {
 
 							} else if (response.equalsIgnoreCase("createemp")) {
@@ -354,6 +413,7 @@ public class DB {
 							System.out.println("No reservation found");
 							break;
 						default:
+							e.printStackTrace();
 							System.out.println("Invalid input " + e.getErrorCode() + "\n" + e.getMessage());
 						}
 					}
