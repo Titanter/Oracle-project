@@ -41,7 +41,7 @@ BEGIN
 END;
 /
 --Remove a reservation when account is deactivated
-CREATE OR REPLACE TRIGGER removeReservation BEFORE 
+
 
 
 CREATE OR REPLACE PACKAGE guestPackage AS
