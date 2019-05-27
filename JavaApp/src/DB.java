@@ -9,7 +9,9 @@ import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.SQLType;
 import java.sql.Statement;
+import java.sql.Types;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Arrays;
@@ -30,25 +32,25 @@ public class DB {
 		System.out.println("Connected");
 		return c;
 	}
-	private static String deletelater = "cancel";
+	private static String deletelater = "deac";
 	public static void main(String[] args) {
 		try {
 			boolean loop = true;
 			while (loop) {
 				c = getConnection();
 				System.out.println("Creater guest account(create) || Guest(g) || employee(e) || manager(m)?");
-				String appType = "g";// scn.nextLine();
+				String appType = "e";// scn.nextLine();
 				if (!(appType.equalsIgnoreCase("g") || appType.equalsIgnoreCase("e") || appType.equalsIgnoreCase("m")
 						|| appType.equalsIgnoreCase("create")))
 					continue;
 
-				System.out.println("Password:");
-				String username = "user2";// scn.nextLine();
-				System.out.println("Username");
-				String password = "user2";// scn.nextLine();
+				System.out.println("Username:");
+				String username = "user1";// scn.nextLine();
+				System.out.println("Password");
+				String password = "newPass";// scn.nextLine();
+				System.out.println(login(username, password, "guest"));
 				SimpleDateFormat formattedDate = new SimpleDateFormat("dd-MM-yyyy");
 				while (loop) {
-					loop = false;
 					try {
 						if (appType.equalsIgnoreCase("g")) {
 
@@ -166,16 +168,24 @@ public class DB {
 
 							} else if (response.equalsIgnoreCase("pass")) {
 								System.out.println("New password");
-								String pass = scn.nextLine();
+								String pass = "newpass";//scn.nextLine();
 
-								// TODO call method
+								String call = "call guestPackage.modifyPassword(?,?)";
+								CallableStatement stmt = c.prepareCall(call);
+								stmt.setInt(1, guestId);
+								stmt.setString(2, pass);
+								
+								stmt.execute();
 
 							} else if (response.equalsIgnoreCase("deac")) {
 
 								System.out.println("Are you sure? (y/n)");
 								String confirm = scn.nextLine();
 								if (confirm.equalsIgnoreCase("y")) {
-									// TODO call method
+									String call = "call guestPackage.deactivateGuest(?)";
+									CallableStatement stmt = c.prepareCall(call);
+									stmt.setInt(1, guestId);
+									stmt.execute();
 								} else {
 									System.out.println("Deactivation canceled");
 								}
@@ -187,12 +197,13 @@ public class DB {
 
 						} else if (appType.equalsIgnoreCase("e")) {
 
+							loop = false;
 							int employeeId = getId(username, "employee", "username");
 							System.out.println(
 									"create guest(create) || check in guest(checkin) || modify reservation(mod) || "
 											+ "check out guest(checkout) || produce bill(bill) || record payment(pay)"
 											+ "modify password(pass) || (exit)");
-							String response = "stays";// scn.nextLine();
+							String response = "create";// scn.nextLine();
 
 							if (response.equalsIgnoreCase("exit"))
 								break;
@@ -211,7 +222,17 @@ public class DB {
 								String phone = "1111111111";// scn.nextLine();
 								System.out.println("Guest address");
 								String address = "123";// scn.nextLine();
+								
+								String call = "call managerPackage.createGuest(?,?,?,?,?,?)";
+								CallableStatement stmt = c.prepareCall(call);
+								stmt.setString(1, gusername);
+								stmt.setString(2, gpassword);
+								stmt.setString(3, name);
+								stmt.setString(4, email);
+								stmt.setString(5, phone);
+								stmt.setString(6, address);
 
+								stmt.execute();
 								// TODO call
 							} else if (response.equalsIgnoreCase("checkin")) {
 
@@ -356,174 +377,26 @@ public class DB {
 			int guestId = guestIdR.getInt(1);
 			return guestId;
 		} catch (SQLException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 			return -1;
 		}
 
 	}
 
-	// Guest
-	// • They shall be able to review the rooms and prices available on dates that
-	// they select.
-	public void viewRooms(Date date) {
-		String query = "select * from room r" + "where";
-	}
-
-	public void makeReservation() {
-
-	}
-
-	public void addSelfToWaitlist() {
-
-	}
-
-	public void viewReservations(String username) {
-		String query = "select";
-	}
-
-	public void viewPreviousStays() {
-
-	}
-
-	public void cancelReservation() {
-
-	}
-
-	public void modifyPasswordGuest() {
-
-	}
-
-	public void deactiveAccount() {
-
-	}
-
-	public void newUser(String name, String email, String phone, String address, String username, String pass) {
+	private static boolean login(String user, String pass, String type) {
 		try {
-			String stmt = "{CALL addUser(?,?,?,?,?,?,?)}";
-			String salt = this.getSalt();
+			String call = "{? = call "+type+"Login(?,?)}";
+			CallableStatement stmt = c.prepareCall(call);
+			stmt.registerOutParameter(1, Types.INTEGER);
+			stmt.setString(2, user);
+			stmt.setString(3, pass);
 
-			PreparedStatement addUser = c.prepareStatement(stmt);
-			addUser.setString(1, name);
-			addUser.setString(2, email);
-			addUser.setString(3, phone);
-			addUser.setString(4, address);
-			addUser.setString(5, username);
-			addUser.setString(6, salt);
-			addUser.setBytes(7, this.hash(pass, salt));
-
-			addUser.executeUpdate();
+			stmt.execute();
+			return stmt.getInt(1) == 1;
 		} catch (SQLException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
+			System.out.println("error logging in");
+			return false;
 		}
-
-	}
-
-	public void newEmployee(String name, boolean manager) {
-
-	}
-
-	public void newRoom(String roomnumber, int bed, String specialization, String dailyRate) {
-
-	}
-
-	public void newReservation(String guestid, String roomid, Date startDate, Date endDate) {
-
-	}
-
-	public void newRating(String guestid, String roomid, int score, Date dateMade, String userComment) {
-
-	}
-
-	public boolean userLogin(String user, String pass) {
-
-		return false;
-	}
-
-	public boolean employeeLogin(String user, String pass) {
-		return false;
-	}
-
-	public boolean managerLogin(String user, String pass) {
-		return false;
-	}
-
-	// Front desk
-
-	public void checkInGuest() {
-
-	}
-
-	public void modifyReservation() {
-
-	}
-
-	public void checkOutGuest() {
-
-	}
-
-	public void getBill() {
-
-	}
-
-	public void registerPayment() {
-
-	}
-
-	public void modifyPasswordEmployee() {
-
-	}
-
-	// Manager
-
-	// Reports
-
-	public void editRoom() {
-
-	}
-
-	public void editEmployee() {
-
-	}
-
-	public void disableEmployee() {
-
-	}
-
-	public void enableEmployee() {
-
-	}
-
-	public void approveUser() {
-
-	}
-
-	public void enableGuest() {
-
-	}
-
-	public void disableGuest() {
-
-	}
-
-	private String getSalt() {
-		SecureRandom random = new SecureRandom();
-		String salt = new BigInteger(130, random).toString(32);
-		return salt;
-	}
-
-	private byte[] hash(String password, String salt) {
-		try {
-			SecretKeyFactory skf = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA512");
-			PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), salt.getBytes(), 1024, 256);
-
-			SecretKey key = skf.generateSecret(spec);
-			byte[] hash = key.getEncoded();
-			return hash;
-		} catch (NoSuchAlgorithmException | InvalidKeySpecException e) {
-			throw new RuntimeException(e);
-		}
-
 	}
 }

@@ -14,7 +14,7 @@ DROP TABLE waitlist CASCADE CONSTRAINTS;
 DROP TABLE employee CASCADE CONSTRAINTS;
 
 CREATE TABLE employee (
-    employeeid number(5,0) DEFAULT employee_seq.NEXTVAL NULL,
+    employeeid number(5,0) DEFAULT employee_seq.NEXTVAL,
     name varchar2(30)  NOT NULL,
     manager char(1)  DEFAULT 0 NOT NULL,
     username varchar2(30) UNIQUE NULL,
@@ -25,7 +25,7 @@ CREATE TABLE employee (
 
 -- Table: guest
 CREATE TABLE guest (
-    guestid number(5,0) DEFAULT guest_seq.NEXTVAL  NULL,
+    guestid number(5,0) DEFAULT guest_seq.NEXTVAL ,
     name varchar2(30)  NOT NULL,
     email varchar2(30)  NOT NULL,
     phone char(10)  NOT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE guest (
 
 -- Table: payment
 CREATE TABLE payment (
-    paymentid number(5,0) DEFAULT payment_seq.NEXTVAL  NULL,
+    paymentid number(5,0) DEFAULT payment_seq.NEXTVAL ,
     type varchar2(10)  NOT NULL,
     amount number(12,2)  NOT NULL,
     CONSTRAINT paymenttype CHECK (type IN ('credit', 'cash', 'cheque')),
@@ -48,7 +48,7 @@ CREATE TABLE payment (
 
 -- Table: rating
 CREATE TABLE rating (
-    ratingid number(5,0) DEFAULT rating_seq.NEXTVAL  NULL,
+    ratingid number(5,0) DEFAULT rating_seq.NEXTVAL ,
     roomid number(5,0)  NOT NULL,
     guestid number(5,0)  NOT NULL,
     score number(1,0)  NOT NULL CHECK (score < 6),
@@ -59,10 +59,10 @@ CREATE TABLE rating (
 
 -- Table: reservation
 CREATE TABLE reservation (
-    reservationid number(5,0) DEFAULT reservation_seq.NEXTVAL  NULL,
-    guestid number(5,0)  NULL,
-    roomid number(5,0)  NULL,
-    startdate date  NOT NULL,
+    reservationid number(5,0) DEFAULT reservation_seq.NEXTVAL  ,
+    guestid number(5,0) NOT NULL,
+    roomid number(5,0) NOT NULL,
+    startdate date NOT NULL,
     enddate date  NOT NULL,
     canceled CHAR(1) DEFAULT '0' NOT NULL,
     CONSTRAINT reservation_pk PRIMARY KEY (reservationid),
@@ -71,7 +71,7 @@ CREATE TABLE reservation (
 
 -- Table: room
 CREATE TABLE room (
-    roomid number(5,0) DEFAULT room_seq.NEXTVAL  NULL,
+    roomid number(5,0) DEFAULT room_seq.NEXTVAL ,
     roomnumber CHAR(3) UNIQUE NOT NULL,
     beds NUMBER(2,0)  NOT NULL,
     specialization varchar2(10)  NULL,
@@ -82,9 +82,9 @@ CREATE TABLE room (
 
 -- Table: roomoccupancy
 CREATE TABLE roomoccupancy (
-    guestid number(5,0)  NULL,
-    roomid number(5,0)  NULL,
-    startdate date  NULL,
+    guestid number(5,0) NOT NULL,
+    roomid number(5,0) NOT NULL,
+    startdate date NOT NULL,
     enddate date  NULL,
     paymentid number(5,0)  NULL,
     CONSTRAINT valid_date_ro CHECK(startdate <= enddate)
@@ -92,7 +92,7 @@ CREATE TABLE roomoccupancy (
 
 -- Table: waitlist
 CREATE TABLE waitlist (
-    guestid number(5,0)  NULL,
+    guestid number(5,0)  NOT NULL,
     datemade date  NOT NULL,
 	startdate date NOT NULL,
     enddate date NULL,
