@@ -6,6 +6,7 @@ PROCEDURE RESERVEDSTAY(RESID IN NUMBER);
 PROCEDURE ROOMMOD(GID IN NUMBER, RID IN NUMBER);
 PROCEDURE OUTGUEST(GID IN NUMBER, TYPE IN VARCHAR2, AMOUNT IN NUMBER);
 PROCEDURE PASSCHANGE(ID IN NUMBER, PASS IN VARCHAR2);
+PROCEDURE CREATEGUEST(username IN guest.username%type, password IN guest.password%type, name IN guest.name%type, email IN guest.email%type, phone IN guest.phone%type, address IN guest.address%type);
 
 END FRONTDESK;
 /
@@ -64,6 +65,13 @@ PROCEDURE PASSCHANGE(ID IN NUMBER, PASS IN VARCHAR2) AS
 BEGIN
     UPDATE EMPLOYEE SET PASSWORD = PASS WHERE EMPLOYEEID = ID;
 END;
+
+
+PROCEDURE createGuest(username IN guest.username%type, password IN guest.password%type, name IN guest.name%type, email IN guest.email%type, phone IN guest.phone%type, address IN guest.address%type) AS
+BEGIN
+    INSERT INTO guest(name, email, phone, address, username, password) VALUES(name, email, phone, address, username, password);
+END;
+
 
 END FRONTDESK;
 /
