@@ -1,5 +1,3 @@
-
-
 CREATE OR REPLACE FUNCTION managerLogin(username IN guest.username%type, password IN guest.password%type) return number AS
 BEGIN
     IF managerPackage.managerLogin(username, password) = true THEN
@@ -8,7 +6,7 @@ BEGIN
         RETURN 0;
     END IF;
 END;
-
+/
 CREATE OR REPLACE PACKAGE managerPackage AS 
     FUNCTION managerLogin(username IN VARCHAR2, password IN VARCHAR2) RETURN BOOLEAN;
     PROCEDURE createEmployee(name IN VARCHAR2, username IN VARCHAR2, manager IN BOOLEAN, password IN VARCHAR2);
@@ -134,13 +132,6 @@ CREATE OR REPLACE PACKAGE BODY managerPackage AS
         END;
 
 END managerPackage;
-
-
-        
-    
-
-
-
 
 
 

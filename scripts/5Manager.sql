@@ -18,13 +18,12 @@ END managerfunc;
 
 CREATE OR REPLACE PACKAGE BODY managerfunc AS 
     --Manager login--
-    FUNCTION managerLogin(username IN VARCHAR2, password IN VARCHAR2) RETURN BOOLEAN AS 
+    FUNCTION managerLogin(username IN guest.username%type, password IN guest.password%type) RETURN BOOLEAN AS 
             Apassword VARCHAR2(30);
         BEGIN
             SELECT employee.password INTO Apassword FROM employee WHERE managerLogin.username=employee.username;
             dbms_output.put_line('HELLO' || Apassword);
-            IF Apassword = password
-            THEN
+            IF Apassword = password THEN
                 dbms_output.put_line('true');
                 RETURN TRUE;
             ELSE
@@ -34,7 +33,7 @@ CREATE OR REPLACE PACKAGE BODY managerfunc AS
         END; 
     
     --Create employees for the employee table--
-    PROCEDURE CREATEECMPLOYEE(name IN VARCHAR2, username IN VARCHAR2, manager IN BOOLEAN, password IN VARCHAR2) AS
+    PROCEDURE CREATEEMPLOYEE(name IN VARCHAR2, username IN VARCHAR2, manager IN BOOLEAN, password IN VARCHAR2) AS
         BEGIN
             IF(manager = TRUE)
                 THEN
