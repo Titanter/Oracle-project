@@ -32,14 +32,14 @@ public class DB {
 		System.out.println("Connected");
 		return c;
 	}
-	private static String deletelater = "pass";
+	private static String deletelater = "deac";
 	public static void main(String[] args) {
 		try {
 			boolean loop = true;
 			while (loop) {
 				c = getConnection();
 				System.out.println("Creater guest account(create) || Guest(g) || employee(e) || manager(m)?");
-				String appType = "g";// scn.nextLine();
+				String appType = "e";// scn.nextLine();
 				if (!(appType.equalsIgnoreCase("g") || appType.equalsIgnoreCase("e") || appType.equalsIgnoreCase("m")
 						|| appType.equalsIgnoreCase("create")))
 					continue;
@@ -47,11 +47,10 @@ public class DB {
 				System.out.println("Username:");
 				String username = "user1";// scn.nextLine();
 				System.out.println("Password");
-				String password = "password";// scn.nextLine();
+				String password = "newPass";// scn.nextLine();
 				System.out.println(login(username, password, "guest"));
 				SimpleDateFormat formattedDate = new SimpleDateFormat("dd-MM-yyyy");
 				while (loop) {
-					loop = false;
 					try {
 						if (appType.equalsIgnoreCase("g")) {
 
@@ -183,7 +182,10 @@ public class DB {
 								System.out.println("Are you sure? (y/n)");
 								String confirm = scn.nextLine();
 								if (confirm.equalsIgnoreCase("y")) {
-									// TODO call method
+									String call = "call guestPackage.deactivateGuest(?)";
+									CallableStatement stmt = c.prepareCall(call);
+									stmt.setInt(1, guestId);
+									stmt.execute();
 								} else {
 									System.out.println("Deactivation canceled");
 								}
@@ -195,12 +197,13 @@ public class DB {
 
 						} else if (appType.equalsIgnoreCase("e")) {
 
+							loop = false;
 							int employeeId = getId(username, "employee", "username");
 							System.out.println(
 									"create guest(create) || check in guest(checkin) || modify reservation(mod) || "
 											+ "check out guest(checkout) || produce bill(bill) || record payment(pay)"
 											+ "modify password(pass) || (exit)");
-							String response = "stays";// scn.nextLine();
+							String response = "create";// scn.nextLine();
 
 							if (response.equalsIgnoreCase("exit"))
 								break;
@@ -219,7 +222,17 @@ public class DB {
 								String phone = "1111111111";// scn.nextLine();
 								System.out.println("Guest address");
 								String address = "123";// scn.nextLine();
+								
+								String call = "call managerPackage.createGuest(?,?,?,?,?,?)";
+								CallableStatement stmt = c.prepareCall(call);
+								stmt.setString(1, gusername);
+								stmt.setString(2, gpassword);
+								stmt.setString(3, name);
+								stmt.setString(4, email);
+								stmt.setString(5, phone);
+								stmt.setString(6, address);
 
+								stmt.execute();
 								// TODO call
 							} else if (response.equalsIgnoreCase("checkin")) {
 
@@ -364,7 +377,6 @@ public class DB {
 			int guestId = guestIdR.getInt(1);
 			return guestId;
 		} catch (SQLException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 			return -1;
 		}
@@ -383,7 +395,7 @@ public class DB {
 			return stmt.getInt(1) == 1;
 		} catch (SQLException e) {
 			e.printStackTrace();
-			System.out.println("error");
+			System.out.println("error logging in");
 			return false;
 		}
 	}

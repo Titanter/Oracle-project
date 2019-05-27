@@ -5,7 +5,7 @@
 
 CREATE OR REPLACE FUNCTION guestLogin(username IN guest.username%type, password IN guest.password%type) return number AS
 BEGIN
-    IF guestPackage.login(username, password) = true THEN
+    IF guestPackage.loginGuest(username, password) = true THEN
         RETURN 1;
     ELSE
         RETURN 0;
@@ -17,10 +17,14 @@ CREATE OR REPLACE PACKAGE exceptions AS
     enddate_before_startdate exception;
     too_late exception;
     no_reservations exception;
+    invalid_input exception;
+    not_unique exception;
     pragma exception_init(reservation_exists,-20000);
     pragma exception_init(enddate_before_startdate,-20001);
     pragma exception_init(too_late,-20002);
     pragma exception_init(no_reservations,-20003);
+    pragma exception_init(invalid_input,-20004);
+    pragma exception_init(not_unique,-20005);
 END exceptions;
 /
 CREATE OR REPLACE TRIGGER reservationNotDuplicate BEFORE INSERT on RESERVATION FOR EACH ROW
@@ -37,7 +41,7 @@ BEGIN
 END;
 /
 CREATE OR REPLACE PACKAGE guestPackage AS
-    FUNCTION login(username IN guest.username%type, password IN guest.password%type) return boolean;
+    FUNCTION loginGuest(username IN guest.username%type, password IN guest.password%type) return boolean;
     PROCEDURE addReservation(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, startDate IN reservation.startdate%type, endDate IN reservation.enddate%type);
     PROCEDURE addWaitlist(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, startDate IN reservation.startdate%type, endDate IN reservation.enddate%type);
     PROCEDURE deactivateGuest(guestId IN guest.guestId%type);
@@ -46,11 +50,11 @@ CREATE OR REPLACE PACKAGE guestPackage AS
 END guestPackage;
 /
 CREATE OR REPLACE PACKAGE BODY guestPackage AS
-    FUNCTION login(username IN guest.username%type, password IN guest.password%type) RETURN boolean AS
-        c binary_integer;
+    FUNCTION loginGuest(username IN guest.username%type, password IN guest.password%type) RETURN boolean AS
+        p  varchar2(30);
     BEGIN
-    SELECT COUNT(*) INTO c FROM guest g WHERE g.username = login.username AND g.password = login.password;
-        IF c > 0 THEN
+    SELECT password INTO p FROM guest g WHERE g.username = loginGuest.username;-- AND g.password = loginGuest.password;
+        IF p = password THEN
             return true;
         ELSE 
             return false;
