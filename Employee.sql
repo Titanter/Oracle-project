@@ -14,13 +14,13 @@ FUNCTION employeelogin(username IN VARCHAR2, password IN VARCHAR2) RETURN BOOLEA
             RETURN FALSE;
         END IF;
     END;
-
+/
 -- check in a guest account --
 PROCEDURE checkinguest(name IN VARCHAR2, email IN VARCHAR2, phone IN VARCHAR2, address IN VARCHAR2, active IN VARCHAR2, approved IN VARCHAR2, username IN VARCHAR2, password IN VARCHAR2) AS
     BEGIN
         INSERT INTO GUEST VALUES(name, email, phone, address, active, approved, username, password);
     END;
-
+/
 -- modify reservation for a guest --
 -- check if room is available --
 -- change old room to available --
@@ -31,7 +31,7 @@ PROCEDURE modifyreservation(reservationid IN NUMBER, newRoomid IN NUMBER) AS
     BEGIN
         SELECT roomid INTO currentroomid FROM room;
     END;
-        
+ /       
 -- Check out a guest --
 PROCEDURE checkout(guestid IN NUMBER, roomid IN NUMBER, type IN VARCHAR2, amount IN NUMBER) AS 
     BEGIN
@@ -40,12 +40,11 @@ PROCEDURE checkout(guestid IN NUMBER, roomid IN NUMBER, type IN VARCHAR2, amount
         DELETE FROM GUEST WHERE guest.guestid=guestid; 
     END;
 
-
+/
 -- Modify their own password --
 PROCEDURE modifyPassword(employeeid IN VARCHAR2, oldPass IN VARCHAR2, newPass IN VARCHAR2) AS
     BEGIN
         UPDATE employee SET password = newPass WHERE password = oldPass AND employee.employeeid = employeeid;
     END;
-    
-    
+ / 
     
