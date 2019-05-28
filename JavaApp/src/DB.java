@@ -39,13 +39,13 @@ public class DB {
 			while (loop) {
 				c = getConnection();
 				System.out.println("Creater guest account(create) || Guest(g) || employee(e) || manager(m)?");
-				String appType = "e";// scn.nextLine();
+				String appType = "m";// scn.nextLine();
 				if (!(appType.equalsIgnoreCase("g") || appType.equalsIgnoreCase("e") || appType.equalsIgnoreCase("m")
 						|| appType.equalsIgnoreCase("create")))
 					continue;
 
 				System.out.println("Username:");
-				String username = "user1";// scn.nextLine();
+				String username = "user2";// scn.nextLine();
 				System.out.println("Password");
 				String password = "newPass";// scn.nextLine();
 				System.out.println(login(username, password, "guest"));
@@ -174,7 +174,7 @@ public class DB {
 								CallableStatement stmt = c.prepareCall(call);
 								stmt.setInt(1, guestId);
 								stmt.setString(2, pass);
-								
+
 								stmt.execute();
 
 							} else if (response.equalsIgnoreCase("deac")) {
@@ -201,92 +201,152 @@ public class DB {
 							int employeeId = getId(username, "employee", "username");
 							System.out.println(
 									"create guest(create) || check in guest(checkin) || modify reservation(mod) || "
-											+ "check out guest(checkout) || produce bill(bill) || record payment(pay)"
-											+ "modify password(pass) || (exit)");
+											+ "check out guest(checkout) || modify password(pass) || (exit)");
 							String response = "create";// scn.nextLine();
 
-							if (response.equalsIgnoreCase("exit"))
+							if (response.equalsIgnoreCase("exit")) {
 								break;
+							}
 							else if (response.equalsIgnoreCase("create")) {
 
 								System.out.println("Guest username");
-								String gusername = "myuser";// scn.nextLine();
+								String gusername = "hey";// scn.nextLine();
 								System.out.println("Guest password");
-								String gpassword = "password";// scn.nextLine();
-
-								System.out.println("Guest name");
-								String name = "the name";// scn.nextLine();
-								System.out.println("Guest email");
-								String email = "testemail";// scn.nextLine();
-								System.out.println("Guest phone");
-								String phone = "1111111111";// scn.nextLine();
-								System.out.println("Guest address");
-								String address = "123";// scn.nextLine();
+								String gpassword = "wow";// scn.nextLine();
 								
-								String call = "call managerPackage.createGuest(?,?,?,?,?,?)";
-								CallableStatement stmt = c.prepareCall(call);
-								stmt.setString(1, gusername);
-								stmt.setString(2, gpassword);
-								stmt.setString(3, name);
-								stmt.setString(4, email);
-								stmt.setString(5, phone);
-								stmt.setString(6, address);
+								System.out.println("Guest name");
+								String name = "man";// scn.nextLine();
+								System.out.println("Guest email");
+								String email = "aywow";// scn.nextLine();
+								System.out.println("Guest phone");
+								String phone = "1234567890";// scn.nextLine();
+								System.out.println("Guest address");
 
+								String address = "4235";// scn.nextLine();
+								
+								String call = "call frontdeskpackage.ADDGUEST(?,?,?,?,?,?)";
+
+								CallableStatement stmt = c.prepareCall(call);
+								stmt.setString(1, name);
+								stmt.setString(2, email);
+								stmt.setString(3, phone);
+								stmt.setString(4, address);
+								stmt.setString(5, gusername);
+								stmt.setString(6, gpassword);
+								
 								stmt.execute();
-								// TODO call
+								
 							} else if (response.equalsIgnoreCase("checkin")) {
 
 								System.out.println("From reservation(r) or scratch(s)");
 								String type = "r";// scn.nextLine();
+								CallableStatement stmt;
 								if (type.equalsIgnoreCase("r")) {
 
 									System.out.println("Reservation id");
-									String resId = "1";// scn.nextLine();
+									int resId = 3;// scn.nextLine();
+									String call = "call frontdeskpackage.RESERVEDSTAY(?)";
+									stmt = c.prepareCall(call);
+									stmt.setInt(1, resId);
+									
+									stmt.execute();
+									
 								} else if (type.equalsIgnoreCase("s")) {
 
 									System.out.println("Guest username");
-									String gusername = "myuser";// scn.nextLine();
-									System.out.println("Room");
+									String gusername = "hey";// scn.nextLine();
+									int gId = getId(gusername, "guest", "username");
+									System.out.println("Room number");
 									String room = "101";// scn.nextLine();
-									// TODO
+									int rId = getId(room, "room", "roomnumber");
+									String call = "call frontdeskpackage.CREATESTAY(?,?)";
+									stmt = c.prepareCall(call);
+									stmt.setInt(1, gId);
+									stmt.setInt(2, rId);
+									
+									stmt.execute();
+									
 								} else {
 									System.out.println("Invalid operation");
 								}
 							} else if (response.equalsIgnoreCase("mod")) {
-								System.out.println("Reservation id");
-								String resId = "1";// scn.nextLine();
-								System.out.println("Room");
+								System.out.println("Guest id");
+								int guestId = 2;// scn.nextLine();
+								System.out.println("Room number");
 								String room = "101";// scn.nextLine();
-								System.out.println("Start date(DD-MM-YYYY");
-								String start = "01-01-2019";// scn.nextLine();
-								System.out.println("End date(DD-MM-YYYY");
-								String end = "01-03-2019";// scn.nextLine();
-
+								int rId = getId(room, "room", "roomnumber");
+								String call = "call frontdeskpackage.ROOMMOD(?,?)";
+								CallableStatement stmt = c.prepareCall(call);
+								stmt.setInt(1, guestId);
+								stmt.setInt(2, rId);
+								
+								stmt.execute();
+								
 							} else if (response.equalsIgnoreCase("checkout")) {
 
 								System.out.println("Guest username");
-								String gusername = "myuser";// scn.nextLine();
-								System.out.println("Payment type (credit, cash, cheque");
+								String gusername = "hey";// scn.nextLine();
+								int gId = getId(gusername, "guest", "username");
+								System.out.println("Payment type (credit, cash, cheque)");
 								String payType = "test";// scn.nextLine();
-								while (payType.equalsIgnoreCase("credit") || payType.equalsIgnoreCase("cash")
-										|| payType.equalsIgnoreCase("cheque")) {
-									System.out.println("Payment type (credit, cash, cheque");
+								while (!(payType.equalsIgnoreCase("credit") || payType.equalsIgnoreCase("cash")
+										|| payType.equalsIgnoreCase("cheque"))) {
+									System.out.println("Invalid type. Try again.");
+									System.out.println("Payment type (credit, cash, cheque)");
 									payType = "cheque";// scn.nextLine();
 								}
-							} else if (response.equalsIgnoreCase("bill")) {
-								System.out.println("Payment id");
-								String payId = "1";// scn.nextLine();
+								System.out.println("Amount");
+								double amount = 69.69;// scn.nextLine();
+								String call = "call frontdeskpackage.OUTGUEST(?,?,?)";
+								CallableStatement stmt = c.prepareCall(call);
+								stmt.setInt(1, gId);
+								stmt.setString(2, payType);
+								stmt.setDouble(3, amount);
+								
+								stmt.execute();
+								
 							} else if (response.equalsIgnoreCase("pass")) {
+								System.out.println("Employee id");
+								int empId = 1;// scn.nextLine();
 								System.out.println("New password");
-								String pass = scn.nextLine();
-
-								// TODO call method
-
+								String pass = "meme";//scn.nextLine();
+								String call = "call frontdeskpackage.PASSCHANGE(?,?)";
+								CallableStatement stmt = c.prepareCall(call);
+								stmt.setInt(1, empId);
+								stmt.setString(2, pass);
+								
+								stmt.execute();
+								
 							} else {
 								System.out.println("Invalid operation");
 							}
 
-						} else if (appType.equalsIgnoreCase("m")) {
+						} 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+						else if (appType.equalsIgnoreCase("m")) {
+							loop = false;
 							int employeeId = getId(username, "employee", "username");
 
 							System.out.println("review occupancy rate(occupancy) || review revenue (revenue) || "
@@ -294,29 +354,171 @@ public class DB {
 									+ "create employee(createemp) || edit employee (editemp) || "
 									+ "disable employee(disableemp) || enable employee (enableemp) || create room (createroom) || "
 									+ "set rates(setrate) || set seasonal prices (setseasonal) || see guests (guests) || authorize guest(authorize) ||"
-									+ "deauthorize guest (deauthorize) || " + "modify password(pass) || (exit)");
-							String response = "stays";// scn.nextLine();
+									+ "deauthorize guest (deauthorize) || enable(enable) || disable guest(disable)" + 
+									"modify password(pass) || (exit)");
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+							String response = "createroom";// scn.nextLine();
 
 							if (response.equalsIgnoreCase("exit"))
 								break;
 							else if (response.equalsIgnoreCase("occupancy")) {
+								System.out.println("For year");
+								String year = "2017";// scn.nextLine();
+
+								String query = "select COUNT(*) from roomoccupancy " + 
+										"WHERE (select to_char(enddate, 'YYYY') from dual) >= ? " + 
+										"AND (select to_char(startdate, 'YYYY') from dual) <= ?";
+								PreparedStatement ps = c.prepareStatement(query);
+								ps.setString(1, year);
+								ps.setString(2, year);
+
+								ResultSet rs = ps.executeQuery();
+								if(rs.next())
+									System.out.println(rs.getString(1) +" stays");
+								else 
+									System.out.println("There were no stays");
+
 
 							} else if (response.equalsIgnoreCase("revenue")) {
+								System.out.println("For year");
+								String year = "2019";// scn.nextLine();
 
-							} else if (response.equalsIgnoreCase("res")) {
+								String query = "SELECT (enddate-startdate + 1) * r.dailyrate FROM roomoccupancy ro " + 
+										"    JOIN room r USING (roomid) " + 
+										"    WHERE (select to_char(enddate, 'YYYY') from dual) = ?";
+								PreparedStatement ps = c.prepareStatement(query);
+								ps.setString(1, year);
 
+								ResultSet rs = ps.executeQuery();
+								if(rs.next())
+									System.out.println("$"+rs.getString(1));
+								else 
+									System.out.println("No money");
+							} else if (response.equalsIgnoreCase("res")) {								
+								String query = "SELECT startdate, enddate, name, roomnumber FROM reservation r " 
+										+ " JOIN room USING (roomid) "
+										+ " JOIN guest USING (guestid)"
+										+ "    WHERE r.canceled = 0 AND r.startdate > SYSDATE ";
+								PreparedStatement ps = c.prepareStatement(query);
+
+								ResultSet rs = ps.executeQuery();
+								while(rs.next()) {
+									System.out.println(rs.getDate("startdate") + " to "+rs.getDate("enddate") + " for "+rs.getString("name") +" in room "+rs.getString("roomnumber"));
+								}
 							} else if (response.equalsIgnoreCase("seecancel")) {
+								String query = "SELECT startdate, enddate, name, roomnumber FROM reservation r \r\n" 
+										+ " JOIN room USING (roomid) "
+										+ " JOIN guest USING (guestid)"
+										+ "    WHERE r.canceled = 1";
+								PreparedStatement ps = c.prepareStatement(query);
+
+								ResultSet rs = ps.executeQuery();
+								while(rs.next()) {
+									System.out.println(rs.getDate("startdate") + " to "+rs.getDate("enddate") + " for "+rs.getString("name") +" in room "+rs.getString("roomnumber"));
+								}
 
 							} else if (response.equalsIgnoreCase("createemp")) {
+								System.out.println("Name");
+								String name = "empname";// scn.nextLine();
+								System.out.println("Is manager (y/n)");
+								String manager = "y";// scn.nextLine();
+								System.out.println("Username");
+								String user = "empnuserame2";// scn.nextLine();
+								System.out.println("Password");
+								String pass = "Password";// scn.nextLine();
+								
+								String call = "CALL managerPackage.createEmployee(?,?,?,?)";
+								CallableStatement cs = c.prepareCall(call);
+								cs.setString(1, name);
+								cs.setString(2, user);
+								cs.setString(3, manager.equals("y") ? "1" : "0");
+								cs.setString(4, pass);
+								
+								cs.execute();
 
 							} else if (response.equalsIgnoreCase("editemp")) {
-
+								System.out.println("Employee's username");
+								String user = "user1";// scn.nextLine();
+								
+								System.out.println("New name");
+								String name = "user1 new name";// scn.nextLine();
+								System.out.println("Is manager (y/n)");
+								String manager = "n";// scn.nextLine();
+								System.out.println("New username");
+								String newuser = "user1changed";// scn.nextLine();
+								System.out.println("New password");
+								String pass = "Passwordchanged";// scn.nextLine();
+								
+								String call = "CALL managerPackage.modifyEmployee(?,?,?,?,?)";
+								CallableStatement cs = c.prepareCall(call);
+								
+								cs.setInt(1, getId(user, "employee", "username"));
+								cs.setString(2, newuser);
+								cs.setString(3, name);
+								cs.setString(4, manager.equals("y") ? "1" : "0");
+								cs.setString(5, pass);
+								
+								cs.execute();
 							} else if (response.equalsIgnoreCase("disableemp")) {
+								System.out.println("Employee's username");
+								String user = "user2";// scn.nextLine();
 
+								String call = "CALL managerPackage.disableEmployee(?)";
+								CallableStatement cs = c.prepareCall(call);
+								cs.setInt(1, getId(user, "employee", "username"));
+								
+								cs.execute();
 							} else if (response.equalsIgnoreCase("enableemp")) {
+								System.out.println("Employee's username");
+								String user = "user2";// scn.nextLine();
+
+								String call = "CALL managerPackage.enableEmployee(?)";
+								CallableStatement cs = c.prepareCall(call);
+								cs.setInt(1, getId(user, "employee", "username"));
+								
+								cs.execute();
 
 							} else if (response.equalsIgnoreCase("createroom")) {
+								System.out.println("Room number");
+								String num = "201";// scn.nextLine();
+								System.out.println("Number of beds");
+								int beds = Integer.parseInt("2");// Integer.parseInt(scn.nextLine());
+								System.out.println("Specialization");
+								String spec = "pool";// scn.nextLine();
+								System.out.println("Daily rate");
+								double rate = Double.parseDouble("20.6");// Double.parseDouble(scn.nextLine());
 
+								String call = "CALL managerPackage.createRoom(?,?,?,?)";
+								CallableStatement cs = c.prepareCall(call);
+								cs.setInt(1, beds);
+								cs.setString(2, num);
+								cs.setString(3, spec);
+								cs.setDouble(4, rate);
+								
+								cs.execute();
 							} else if (response.equalsIgnoreCase("setrate")) {
 
 							} else if (response.equalsIgnoreCase("setseasonal")) {
@@ -326,6 +528,10 @@ public class DB {
 							} else if (response.equalsIgnoreCase("authorize")) {
 
 							} else if (response.equalsIgnoreCase("deauthorize")) {
+
+							} else if (response.equalsIgnoreCase("enable")) {
+
+							} else if (response.equalsIgnoreCase("disable")) {
 
 							} else if (response.equalsIgnoreCase("pass")) {
 								System.out.println("New password");
@@ -353,15 +559,26 @@ public class DB {
 						case 20003:
 							System.out.println("No reservation found");
 							break;
+						case 20004:
+							System.out.println("Invalid input");
+							break;
+						case 19999:
+							System.out.println("Not unique");
+							break;
 						default:
+							e.printStackTrace();
 							System.out.println("Invalid input " + e.getErrorCode() + "\n" + e.getMessage());
+							e.printStackTrace();
 						}
+					}
+					catch (Exception e) {
+						System.out.println("There was a problem with your input");
 					}
 
 				}
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
+			//e.printStackTrace();
 		}
 
 	}
@@ -373,7 +590,9 @@ public class DB {
 			guestidPS = c.prepareStatement(guestIdQuery);
 			guestidPS.setString(1, username);
 			ResultSet guestIdR = guestidPS.executeQuery();
-			guestIdR.next();
+
+			if(!guestIdR.next()) return -1;
+			
 			int guestId = guestIdR.getInt(1);
 			return guestId;
 		} catch (SQLException e) {
@@ -394,7 +613,6 @@ public class DB {
 			stmt.execute();
 			return stmt.getInt(1) == 1;
 		} catch (SQLException e) {
-			e.printStackTrace();
 			System.out.println("error logging in");
 			return false;
 		}

@@ -9,11 +9,11 @@ END;
 /
 CREATE OR REPLACE PACKAGE managerPackage AS 
     FUNCTION managerLogin(username IN VARCHAR2, password IN VARCHAR2) RETURN BOOLEAN;
-    PROCEDURE createEmployee(name IN VARCHAR2, username IN VARCHAR2, manager IN BOOLEAN, password IN VARCHAR2);
-    PROCEDURE modifyEmployee(newUsername IN VARCHAR2, newName IN VARCHAR2, newManager IN CHAR, newPassword IN VARCHAR2);
-    PROCEDURE disableEmployee(username IN VARCHAR2);
-    PROCEDURE enableEmployee(username IN VARCHAR2);
-    PROCEDURE createRoom(beds IN NUMBER, rNumber IN room.roomnumber%type, specialization IN VARCHAR2, available IN NUMBER, dailyRate IN NUMBER);
+    PROCEDURE createEmployee(name IN VARCHAR2, username IN VARCHAR2, manager IN CHAR, password IN VARCHAR2);
+    PROCEDURE modifyEmployee(employeeid IN employee.employeeid%type, newUsername IN VARCHAR2, newName IN VARCHAR2, newManager IN CHAR, newPassword IN VARCHAR2);
+    PROCEDURE disableEmployee(employeeid IN employee.employeeid%type);
+    PROCEDURE enableEmployee(employeeid IN employee.employeeid%type);
+    PROCEDURE createRoom(beds IN NUMBER, rNumber IN room.roomnumber%type, specialization IN VARCHAR2,  dailyRate IN NUMBER);
     PROCEDURE changeRoomPrice(roomnumber IN CHAR, newRate IN NUMBER);
     PROCEDURE changeAvailable(roomnumber IN CHAR, newAvailable IN NUMBER);
     PROCEDURE modifyPassword(oldpass IN VARCHAR2, newpass IN VARCHAR2);
@@ -50,41 +50,50 @@ CREATE OR REPLACE PACKAGE BODY managerPackage AS
     END;
     
     --Create employees for the employee table--
-    PROCEDURE CREATEEMPLOYEE(name IN VARCHAR2, username IN VARCHAR2, manager IN BOOLEAN, password IN VARCHAR2) AS
-        BEGIN
-            IF(manager = TRUE)
-                THEN
-                    INSERT INTO employee VALUES (EMPLOYEE_SEQ.NEXTVAL, name, 1, username, password, 0);
-            ELSE
-                    INSERT INTO employee VALUES (EMPLOYEE_SEQ.NEXTVAL, name, 0, username, password, 0);
+    PROCEDURE CREATEEMPLOYEE(name IN VARCHAR2, username IN VARCHAR2, manager IN CHAR, password IN VARCHAR2) AS
+        UNIQUE_CONSTRAINT_VIOLATED EXCEPTION;
+        PRAGMA EXCEPTION_INIT(UNIQUE_CONSTRAINT_VIOLATED, -1);
+        BEGIN         
+            if manager != 0 AND manager != 1 THEN
+                raise exceptions.invalid_input; 
             END IF;
-        END;
+            INSERT INTO employee VALUES (EMPLOYEE_SEQ.NEXTVAL, name, manager, username, password, 0);
+         EXCEPTION
+             WHEN UNIQUE_CONSTRAINT_VIOLATED THEN  
+                raise exceptions.not_unique;
+         END;
         
         -- Modify the employee data --
-    PROCEDURE modifyEmployee(newUsername IN VARCHAR2, newName IN VARCHAR2, newManager IN CHAR, newPassword IN VARCHAR2) AS
+    PROCEDURE modifyEmployee(employeeid IN employee.employeeid%type, newUsername IN VARCHAR2, newName IN VARCHAR2, newManager IN CHAR, newPassword IN VARCHAR2) AS
         BEGIN
             if newManager != 0 AND newManager != 1 THEN
                 raise exceptions.invalid_input;           
            END IF;
-           UPDATE employee SET employee.username = newUsername, employee.name = newName, employee.manager = newManager, employee.password = newPassword;
+           UPDATE employee SET username = newUsername, name = newName, manager = newManager, password = newPassword
+            WHERE employee.employeeid = modifyEmployee.employeeid;
         END;
         
     -- Disable employees --
-    PROCEDURE disableEmployee(username IN VARCHAR2) AS
+    PROCEDURE disableEmployee(employeeid IN employee.employeeid%type) AS
         BEGIN 
-            UPDATE employee SET employee.disabled = 1 WHERE employee.username = username;
+            UPDATE employee SET employee.disabled = 1 WHERE employee.employeeid = disableEmployee.employeeid;
         END;
     
     -- Enable employees --
-    PROCEDURE enableEmployee(username IN VARCHAR2) AS 
+    PROCEDURE enableEmployee(employeeid IN employee.employeeid%type) AS 
         BEGIN
-            UPDATE employee SET employee.disabled = 0 WHERE employee.username = username;
+            UPDATE employee SET employee.disabled = 0 WHERE employee.employeeid = enableEmployee.employeeid;
         END;
         
     -- Create rooms --
-    PROCEDURE createRoom(beds IN NUMBER, rNumber IN room.roomnumber%type, specialization IN VARCHAR2, available IN NUMBER, dailyRate IN NUMBER) AS 
+    PROCEDURE createRoom(beds IN NUMBER, rNumber IN room.roomnumber%type, specialization IN VARCHAR2, dailyRate IN NUMBER) AS 
+        UNIQUE_CONSTRAINT_VIOLATED EXCEPTION;
+        PRAGMA EXCEPTION_INIT(UNIQUE_CONSTRAINT_VIOLATED, -1);
         BEGIN
-            INSERT INTO room VALUES (room_seq.nextval,createRoom.rNumber, beds, specialization, available, dailyRate);
+            INSERT INTO room(roomnumber, beds, specialization, dailyrate) VALUES (rNumber, beds, specialization, dailyRate);
+        EXCEPTION
+             WHEN UNIQUE_CONSTRAINT_VIOLATED THEN  
+                raise exceptions.not_unique;
         END;
     
     -- Edit room pricing --
