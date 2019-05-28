@@ -58,6 +58,17 @@ BEGIN
 END;   
 /
 
+--Auto add reservation
+CREATE OR REPLACE TRIGGER autoAddReservation AFTER UPDATE ON waitlist FOR EACH ROW
+BEGIN
+    IF waitlist.startdate = CURRENT_DATE
+        THEN
+        INSERT INTO reservation(reservationid, startdate, enddate, canceled) VALUES (reservationid.NEXTVAL, CURRENT_DATE, waitlist.enddate, 0);
+        DELETE FROM waitlist WHERE startdate = CURRENT_DATE;
+    END IF;
+END;
+/
+
 CREATE OR REPLACE PACKAGE guestPackage AS
     FUNCTION loginGuest(username IN guest.username%type, password IN guest.password%type) return boolean;
     PROCEDURE addReservation(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, startDate IN reservation.startdate%type, endDate IN reservation.enddate%type);
