@@ -319,7 +319,8 @@ public class DB {
 									+ "create employee(createemp) || edit employee (editemp) || "
 									+ "disable employee(disableemp) || enable employee (enableemp) || create room (createroom) || "
 									+ "set rates(setrate) || set seasonal prices (setseasonal) || see guests (guests) || authorize guest(authorize) ||"
-									+ "deauthorize guest (deauthorize) || " + "modify password(pass) || (exit)");
+									+ "deauthorize guest (deauthorize) || enable(enable) || disable guest(disable)" + 
+									"modify password(pass) || (exit)");
 
 
 
@@ -344,7 +345,7 @@ public class DB {
 
 
 
-							String response = "enableemp";// scn.nextLine();
+							String response = "createroom";// scn.nextLine();
 
 							if (response.equalsIgnoreCase("exit"))
 								break;
@@ -466,7 +467,23 @@ public class DB {
 								cs.execute();
 
 							} else if (response.equalsIgnoreCase("createroom")) {
+								System.out.println("Room number");
+								String num = "201";// scn.nextLine();
+								System.out.println("Number of beds");
+								int beds = Integer.parseInt("2");// Integer.parseInt(scn.nextLine());
+								System.out.println("Specialization");
+								String spec = "pool";// scn.nextLine();
+								System.out.println("Daily rate");
+								double rate = Double.parseDouble("20.6");// Double.parseDouble(scn.nextLine());
 
+								String call = "CALL managerPackage.createRoom(?,?,?,?)";
+								CallableStatement cs = c.prepareCall(call);
+								cs.setInt(1, beds);
+								cs.setString(2, num);
+								cs.setString(3, spec);
+								cs.setDouble(4, rate);
+								
+								cs.execute();
 							} else if (response.equalsIgnoreCase("setrate")) {
 
 							} else if (response.equalsIgnoreCase("setseasonal")) {
@@ -476,6 +493,10 @@ public class DB {
 							} else if (response.equalsIgnoreCase("authorize")) {
 
 							} else if (response.equalsIgnoreCase("deauthorize")) {
+
+							} else if (response.equalsIgnoreCase("enable")) {
+
+							} else if (response.equalsIgnoreCase("disable")) {
 
 							} else if (response.equalsIgnoreCase("pass")) {
 								System.out.println("New password");
@@ -533,7 +554,9 @@ public class DB {
 			guestidPS = c.prepareStatement(guestIdQuery);
 			guestidPS.setString(1, username);
 			ResultSet guestIdR = guestidPS.executeQuery();
-			guestIdR.next();
+
+			if(!guestIdR.next()) return -1;
+			
 			int guestId = guestIdR.getInt(1);
 			return guestId;
 		} catch (SQLException e) {
