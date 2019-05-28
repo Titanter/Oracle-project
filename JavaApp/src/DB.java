@@ -28,7 +28,7 @@ public class DB {
 
 	private static Connection getConnection() throws SQLException {
 		Connection c = DriverManager.getConnection(
-				"jdbc:oracle:thin:@198.168.52.73:1522/pdborad12c.dawsoncollege.qc.ca", "A1734097", "Kirbylol7");
+				"jdbc:oracle:thin:@198.168.52.73:1522/pdborad12c.dawsoncollege.qc.ca", "A1742811", "Password");
 		System.out.println("Connected");
 		return c;
 	}
@@ -201,8 +201,7 @@ public class DB {
 							int employeeId = getId(username, "employee", "username");
 							System.out.println(
 									"create guest(create) || check in guest(checkin) || modify reservation(mod) || "
-											+ "check out guest(checkout) || record payment(pay)"
-											+ "modify password(pass) || (exit)");
+											+ "check out guest(checkout) || modify password(pass) || (exit)");
 							String response = "create";// scn.nextLine();
 
 							if (response.equalsIgnoreCase("exit")) {
@@ -224,7 +223,7 @@ public class DB {
 								System.out.println("Guest address");
 								String address = "4235";// scn.nextLine();
 								
-								String call = "call FRONTDESKPACKAGE.ADDGUEST(?,?,?,?,?,?)";
+								String call = "call frontdeskpackage.ADDGUEST(?,?,?,?,?,?)";
 								CallableStatement stmt = c.prepareCall(call);
 								stmt.setString(1, name);
 								stmt.setString(2, email);
@@ -232,10 +231,8 @@ public class DB {
 								stmt.setString(4, address);
 								stmt.setString(5, gusername);
 								stmt.setString(6, gpassword);
-
-								System.out.println("Test");
+								
 								stmt.execute();
-								System.out.println("Test");
 								
 							} else if (response.equalsIgnoreCase("checkin")) {
 
@@ -245,17 +242,17 @@ public class DB {
 								if (type.equalsIgnoreCase("r")) {
 
 									System.out.println("Reservation id");
-									String resId = "1";// scn.nextLine();
+									int resId = 3;// scn.nextLine();
 									String call = "call frontdeskpackage.RESERVEDSTAY(?)";
 									stmt = c.prepareCall(call);
-									stmt.setString(1, resId);
+									stmt.setInt(1, resId);
 									
 									stmt.execute();
 									
 								} else if (type.equalsIgnoreCase("s")) {
 
 									System.out.println("Guest username");
-									String gusername = "myuser";// scn.nextLine();
+									String gusername = "hey";// scn.nextLine();
 									int gId = getId(gusername, "guest", "username");
 									System.out.println("Room number");
 									String room = "101";// scn.nextLine();
@@ -272,7 +269,7 @@ public class DB {
 								}
 							} else if (response.equalsIgnoreCase("mod")) {
 								System.out.println("Guest id");
-								int guestId = 1;// scn.nextLine();
+								int guestId = 2;// scn.nextLine();
 								System.out.println("Room number");
 								String room = "101";// scn.nextLine();
 								int rId = getId(room, "room", "roomnumber");
@@ -286,7 +283,7 @@ public class DB {
 							} else if (response.equalsIgnoreCase("checkout")) {
 
 								System.out.println("Guest username");
-								String gusername = "myuser";// scn.nextLine();
+								String gusername = "hey";// scn.nextLine();
 								int gId = getId(gusername, "guest", "username");
 								System.out.println("Payment type (credit, cash, cheque)");
 								String payType = "test";// scn.nextLine();

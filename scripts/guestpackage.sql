@@ -27,7 +27,7 @@ CREATE OR REPLACE PACKAGE exceptions AS
     pragma exception_init(not_unique,-20005);
 END exceptions;
 /
-CREATE OR REPLACE TRIGGER reservationNotDuplicate BEFORE INSERT on RESERVATION FOR EACH ROW
+CREATE OR REPLACE TRIGGER reservationNotDuplicate BEFORE INSERT ON RESERVATION FOR EACH ROW
 DECLARE
     c binary_integer;
 BEGIN
@@ -40,9 +40,27 @@ BEGIN
     END IF;
 END;
 /
+
 --Remove a reservation when account is deactivated
+<<<<<<< HEAD
 
+=======
+CREATE OR REPLACE TRIGGER removeReservation BEFORE UPDATE ON reservation FOR EACH ROW
+BEGIN
+    DELETE FROM reservation WHERE cancelled = 1;
+END;
+/
+>>>>>>> 6760e964b19ddb1c7eadfa4b7dad9616b69c41df
 
+--Prevent multiple check-ins for the same room
+CREATE OR REPLACE TRIGGER doubleCheckIn BEFORE UPDATE ON reservation FOR EACH ROW 
+BEGIN
+    IF cancelled = 0
+    THEN
+        dbms_output.put_line('Cannot check-in, the room is not cancelled');
+    END IF;
+END;   
+/
 
 CREATE OR REPLACE PACKAGE guestPackage AS
     FUNCTION loginGuest(username IN guest.username%type, password IN guest.password%type) return boolean;
@@ -53,6 +71,7 @@ CREATE OR REPLACE PACKAGE guestPackage AS
     PROCEDURE cancelReservation(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, fordate IN reservation.startdate%type);
 END guestPackage;
 /
+
 CREATE OR REPLACE PACKAGE BODY guestPackage AS
     FUNCTION loginGuest(username IN guest.username%type, password IN guest.password%type) RETURN boolean AS
         p  varchar2(30);
