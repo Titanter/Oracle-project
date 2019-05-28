@@ -42,11 +42,15 @@ END;
 /
 
 --Remove a reservation when account is deactivated
+<<<<<<< HEAD
+
+=======
 CREATE OR REPLACE TRIGGER removeReservation BEFORE UPDATE ON reservation FOR EACH ROW
 BEGIN
     DELETE FROM reservation WHERE cancelled = 1;
 END;
 /
+>>>>>>> 6760e964b19ddb1c7eadfa4b7dad9616b69c41df
 
 --Prevent multiple check-ins for the same room
 CREATE OR REPLACE TRIGGER doubleCheckIn BEFORE UPDATE ON reservation FOR EACH ROW 
