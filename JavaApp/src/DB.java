@@ -39,25 +39,54 @@ public class DB {
 			while (loop) {
 				c = getConnection();
 				System.out.println("Creater guest account(create) || Guest(g) || employee(e) || manager(m)?");
-				String appType = "e";// scn.nextLine();
+				String appType = scn.nextLine();
 				if (!(appType.equalsIgnoreCase("g") || appType.equalsIgnoreCase("e") || appType.equalsIgnoreCase("m")
 						|| appType.equalsIgnoreCase("create")))
 					continue;
 
 				
 				SimpleDateFormat formattedDate = new SimpleDateFormat("dd-MM-yyyy");
+				System.out.println("Username:");
+				String username = scn.nextLine();
+				System.out.println("Password");
+				String password = scn.nextLine();
 				while (loop) {
 					try {
-						if (appType.equalsIgnoreCase("g")) {
-							System.out.println("Username:");
-							String username = "user1";// scn.nextLine();
-							System.out.println("Password");
-							String password = "newPass";// scn.nextLine();
+						if (appType.equalsIgnoreCase("create")) {
+							System.out.println("Guest username");
+							String gusername = scn.nextLine();
+							System.out.println("Guest password");
+							String gpassword = scn.nextLine();
+							
+							System.out.println("Guest name");
+							String name = scn.nextLine();
+							System.out.println("Guest email");
+							String email = scn.nextLine();
+							System.out.println("Guest phone");
+							String phone = scn.nextLine();
+							System.out.println("Guest address");
+
+							String address = scn.nextLine();
+							
+							String call = "call frontdeskpackage.ADDGUEST(?,?,?,?,?,?)";
+
+							CallableStatement stmt = c.prepareCall(call);
+							stmt.setString(1, name);
+							stmt.setString(2, email);
+							stmt.setString(3, phone);
+							stmt.setString(4, address);
+							stmt.setString(5, gusername);
+							stmt.setString(6, gpassword);
+							
+							stmt.execute();
+							break;
+						}
+						else if (appType.equalsIgnoreCase("g")) {
 							while(!login(username, password, "guest")){
 								System.out.println("Username:");
-								username = "user1";// scn.nextLine();
+								username = scn.nextLine();
 								System.out.println("Password");
-								password = "newPass";// scn.nextLine();
+								password = scn.nextLine();
 							}
 							
 							
@@ -66,14 +95,35 @@ public class DB {
 
 							System.out.println("view rooms(rooms) || make reservation(res) || add to waitlist(wait) || "
 									+ "view reservations(viewres) || view previous stays(stays) || cancel reservation (cancel) || "
-									+ "modify password(pass) || deactive account (deac) || (exit)");
-							String response = deletelater;// scn.nextLine();
+									+ "add rating (rating) || modify password(pass) || deactive account (deac) || (exit)");
+							String response = scn.nextLine();
 
 							if (response.equalsIgnoreCase("exit"))
 								break;
+							else if(response.equalsIgnoreCase("rating")) {
+								System.out.println("Room number");
+								String roomNumber = scn.nextLine();
+								System.out.println("Rating");
+								int rating = Integer.parseInt(scn.nextLine());
+								while(rating >5 || rating < 0) {
+									System.out.println("Invalid number, please input a new rating");
+									rating = Integer.parseInt(scn.nextLine());
+								}
+								System.out.println("Comment");
+								String comment = scn.nextLine();
+								
+								String call = "call guestPackage.addRating(?,?,?,?)";
+								CallableStatement stmt = c.prepareCall(call);
+								stmt.setInt(1, getId(roomNumber, "room", "roomnumber"));
+								stmt.setInt(2, getId(username, "guest", "username"));
+								stmt.setInt(3, rating);
+								stmt.setString(4, comment);
+
+								stmt.execute();
+							}
 							else if (response.equalsIgnoreCase("rooms")) {
 								System.out.println("Date (DD-MM-YYYY)");
-								String dateRoom = "29-08-2012";// scn.nextLine();
+								String dateRoom = scn.nextLine();
 								java.util.Date utilDate = formattedDate.parse(dateRoom);
 								Date sqlDate = new Date(utilDate.getTime());
 								// Just reverse the < >
@@ -89,16 +139,16 @@ public class DB {
 								}
 							} else if (response.equalsIgnoreCase("res")) {
 								System.out.println("Room number");
-								String roomNumber = "103";// scn.nextLine();
+								String roomNumber = scn.nextLine();
 
 								System.out.println("Start date (DD-MM-YYYY)");
-								String startDate = "01-01-2010";// scn.nextLine();
+								String startDate = scn.nextLine();
 								java.util.Date utilDate;
 								utilDate = formattedDate.parse(startDate);
 								Date sqlDate = new Date(utilDate.getTime());
 
 								System.out.println("End date (DD-MM-YYYY)");
-								String endDate = "01-01-2010";// scn.nextLine();
+								String endDate = scn.nextLine();
 								java.util.Date utilDate2 = formattedDate.parse(endDate);
 								Date sqlDate2 = new Date(utilDate2.getTime());
 
@@ -113,16 +163,16 @@ public class DB {
 
 							} else if (response.equalsIgnoreCase("wait")) {
 								System.out.println("Room number");
-								String roomNumber = "103";// scn.nextLine();
+								String roomNumber = scn.nextLine();
 
 								System.out.println("Start date (DD-MM-YYYY)");
-								String startDate = "01-01-2010";// scn.nextLine();
+								String startDate = scn.nextLine();
 								java.util.Date utilDate;
 								utilDate = formattedDate.parse(startDate);
 								Date sqlDate = new Date(utilDate.getTime());
 
 								System.out.println("End date (DD-MM-YYYY)");
-								String endDate = "01-01-2010";// scn.nextLine();
+								String endDate = scn.nextLine();
 								java.util.Date utilDate2 = formattedDate.parse(endDate);
 								Date sqlDate2 = new Date(utilDate2.getTime());
 
@@ -157,10 +207,10 @@ public class DB {
 
 							} else if (response.equalsIgnoreCase("cancel")) {
 								System.out.println("Room number");
-								String roomNumber = "100";// scn.nextLine();
+								String roomNumber = scn.nextLine();
 
 								System.out.println("For date (DD-MM-YYYY)");
-								String startDate = "15-07-2019";//scn.nextLine();
+								String startDate =scn.nextLine();
 								java.util.Date utilDate;
 								utilDate = formattedDate.parse(startDate);
 								Date sqlDate = new Date(utilDate.getTime());
@@ -175,7 +225,7 @@ public class DB {
 
 							} else if (response.equalsIgnoreCase("pass")) {
 								System.out.println("New password");
-								String pass = "newpass";//scn.nextLine();
+								String pass =scn.nextLine();
 
 								String call = "call guestPackage.modifyPassword(?,?)";
 								CallableStatement stmt = c.prepareCall(call);
@@ -203,15 +253,11 @@ public class DB {
 							}
 
 						} else if (appType.equalsIgnoreCase("e")) {
-							System.out.println("Username:");
-							String username = "user1";// scn.nextLine();
-							System.out.println("Password");
-							String password = "password";// scn.nextLine();
 							while(!login(username, password, "emp")){
 								System.out.println("Username:");
-								username = "user1";// scn.nextLine();
+								username = scn.nextLine();
 								System.out.println("Password");
-								password = "newPass";// scn.nextLine();
+								password = scn.nextLine();
 							}
 							int employeeId = getId(username, "employee", "username");
 							System.out.println(
@@ -225,19 +271,19 @@ public class DB {
 							else if (response.equalsIgnoreCase("create")) {
 
 								System.out.println("Guest username");
-								String gusername = "hey";// scn.nextLine();
+								String gusername = scn.nextLine();
 								System.out.println("Guest password");
-								String gpassword = "wow";// scn.nextLine();
+								String gpassword = scn.nextLine();
 								
 								System.out.println("Guest name");
-								String name = "man";// scn.nextLine();
+								String name = scn.nextLine();
 								System.out.println("Guest email");
-								String email = "aywow";// scn.nextLine();
+								String email = scn.nextLine();
 								System.out.println("Guest phone");
-								String phone = "1234567890";// scn.nextLine();
+								String phone = scn.nextLine();
 								System.out.println("Guest address");
 
-								String address = "4235";// scn.nextLine();
+								String address = scn.nextLine();
 								
 								String call = "call frontdeskpackage.ADDGUEST(?,?,?,?,?,?)";
 
@@ -254,12 +300,12 @@ public class DB {
 							} else if (response.equalsIgnoreCase("checkin")) {
 
 								System.out.println("From reservation(r) or scratch(s)");
-								String type = "s";// scn.nextLine();
+								String type = scn.nextLine();
 								CallableStatement stmt;
 								if (type.equalsIgnoreCase("r")) {
 
 									System.out.println("Reservation id");
-									int resId = 3;// scn.nextLine();
+									int resId = Integer.parseInt(scn.nextLine());
 									String call = "call frontdeskpackage.RESERVEDSTAY(?)";
 									stmt = c.prepareCall(call);
 									stmt.setInt(1, resId);
@@ -269,10 +315,10 @@ public class DB {
 								} else if (type.equalsIgnoreCase("s")) {
 
 									System.out.println("Guest username");
-									String gusername = "user1";// scn.nextLine();
+									String gusername = scn.nextLine();
 									int gId = getId(gusername, "guest", "username");
 									System.out.println("Room number");
-									String room = "101";// scn.nextLine();
+									String room = scn.nextLine();
 									int rId = getId(room, "room", "roomnumber");
 									String call = "call frontdeskpackage.CREATESTAY(?,?)";
 									stmt = c.prepareCall(call);
@@ -286,9 +332,9 @@ public class DB {
 								}
 							} else if (response.equalsIgnoreCase("mod")) {
 								System.out.println("Guest username");
-								String guestUser = "user1";// scn.nextLine();
+								String guestUser = scn.nextLine();
 								System.out.println("New room number");
-								String room = "101";// scn.nextLine();
+								String room = scn.nextLine();
 								int rId = getId(room, "room", "roomnumber");
 								String call = "call frontdeskpackage.ROOMMOD(?,?)";
 								CallableStatement stmt = c.prepareCall(call);
@@ -300,18 +346,18 @@ public class DB {
 							} else if (response.equalsIgnoreCase("checkout")) {
 
 								System.out.println("Guest username");
-								String gusername = "user1";// scn.nextLine();
+								String gusername = scn.nextLine();
 								int gId = getId(gusername, "guest", "username");
 								System.out.println("Payment type (credit, cash, cheque)");
-								String payType = "test";// scn.nextLine();
+								String payType = scn.nextLine();
 								while (!(payType.equalsIgnoreCase("credit") || payType.equalsIgnoreCase("cash")
 										|| payType.equalsIgnoreCase("cheque"))) {
 									System.out.println("Invalid type. Try again.");
 									System.out.println("Payment type (credit, cash, cheque)");
-									payType = "cheque";// scn.nextLine();
+									payType = scn.nextLine();
 								}
 								System.out.println("Amount");
-								double amount = 69.69;// scn.nextLine();
+								double amount = Double.parseDouble(scn.nextLine());
 								String call = "call frontdeskpackage.OUTGUEST(?,?,?)";
 								CallableStatement stmt = c.prepareCall(call);
 								stmt.setInt(1, gId);
@@ -322,7 +368,7 @@ public class DB {
 								
 							} else if (response.equalsIgnoreCase("pass")) {
 								System.out.println("New password");
-								String pass = "newpass";//scn.nextLine();
+								String pass =scn.nextLine();
 
 								String call = "call frontdeskPackage.passchange(?,?)";
 								CallableStatement stmt = c.prepareCall(call);
@@ -339,15 +385,11 @@ public class DB {
 
 
 						else if (appType.equalsIgnoreCase("m")) {
-							System.out.println("Username:");
-							String username = "user1";// scn.nextLine();
-							System.out.println("Password");
-							String password = "newPass";// scn.nextLine();
 							while(!login(username, password, "manager")){
 								System.out.println("Username:");
-								username = "user1";// scn.nextLine();
+								username = scn.nextLine();
 								System.out.println("Password");
-								password = "newPass";// scn.nextLine();
+								password = scn.nextLine();
 							}
 							
 							int employeeId = getId(username, "employee", "username");
@@ -364,13 +406,13 @@ public class DB {
 
 
 
-							String response = "pass";// scn.nextLine();
+							String response = scn.nextLine();
 
 							if (response.equalsIgnoreCase("exit"))
 								break;
 							else if (response.equalsIgnoreCase("occupancy")) {
 								System.out.println("For year");
-								String year = "2017";// scn.nextLine();
+								String year = scn.nextLine();
 
 								String query = "select COUNT(*) from roomoccupancy " + 
 										"WHERE (select to_char(enddate, 'YYYY') from dual) >= ? " + 
@@ -388,7 +430,7 @@ public class DB {
 
 							} else if (response.equalsIgnoreCase("revenue")) {
 								System.out.println("For year");
-								String year = "2019";// scn.nextLine();
+								String year = scn.nextLine();
 
 								String query = "SELECT (enddate-startdate + 1) * r.dailyrate FROM roomoccupancy ro " + 
 										"    JOIN room r USING (roomid) " + 
@@ -426,13 +468,13 @@ public class DB {
 
 							} else if (response.equalsIgnoreCase("createemp")) {
 								System.out.println("Name");
-								String name = "empname";// scn.nextLine();
+								String name = scn.nextLine();
 								System.out.println("Is manager (y/n)");
-								String manager = "y";// scn.nextLine();
+								String manager = scn.nextLine();
 								System.out.println("Username");
-								String user = "empnuserame2";// scn.nextLine();
+								String user = scn.nextLine();
 								System.out.println("Password");
-								String pass = "Password";// scn.nextLine();
+								String pass = scn.nextLine();
 								
 								String call = "CALL managerPackage.createEmployee(?,?,?,?)";
 								CallableStatement cs = c.prepareCall(call);
@@ -445,16 +487,16 @@ public class DB {
 
 							} else if (response.equalsIgnoreCase("editemp")) {
 								System.out.println("Employee's username");
-								String user = "user1";// scn.nextLine();
+								String user = scn.nextLine();
 								
 								System.out.println("New name");
-								String name = "user1 new name";// scn.nextLine();
+								String name = scn.nextLine();
 								System.out.println("Is manager (y/n)");
-								String manager = "n";// scn.nextLine();
+								String manager = scn.nextLine();
 								System.out.println("New username");
-								String newuser = "user1changed";// scn.nextLine();
+								String newuser = scn.nextLine();
 								System.out.println("New password");
-								String pass = "Passwordchanged";// scn.nextLine();
+								String pass = scn.nextLine();
 								
 								String call = "CALL managerPackage.modifyEmployee(?,?,?,?,?)";
 								CallableStatement cs = c.prepareCall(call);
@@ -468,7 +510,7 @@ public class DB {
 								cs.execute();
 							} else if (response.equalsIgnoreCase("disableemp")) {
 								System.out.println("Employee's username");
-								String user = "user2";// scn.nextLine();
+								String user = scn.nextLine();
 
 								String call = "CALL managerPackage.disableEmployee(?)";
 								CallableStatement cs = c.prepareCall(call);
@@ -477,7 +519,7 @@ public class DB {
 								cs.execute();
 							} else if (response.equalsIgnoreCase("enableemp")) {
 								System.out.println("Employee's username");
-								String user = "user2";// scn.nextLine();
+								String user = scn.nextLine();
 
 								String call = "CALL managerPackage.enableEmployee(?)";
 								CallableStatement cs = c.prepareCall(call);
@@ -487,13 +529,13 @@ public class DB {
 
 							} else if (response.equalsIgnoreCase("createroom")) {
 								System.out.println("Room number");
-								String num = "201";// scn.nextLine();
+								String num = scn.nextLine();
 								System.out.println("Number of beds");
-								int beds = Integer.parseInt("2");// Integer.parseInt(scn.nextLine());
+								int beds = Integer.parseInt(scn.nextLine());
 								System.out.println("Specialization");
-								String spec = "pool";// scn.nextLine();
+								String spec = scn.nextLine();
 								System.out.println("Daily rate");
-								double rate = Double.parseDouble("20.6");// Double.parseDouble(scn.nextLine());
+								double rate = Double.parseDouble(scn.nextLine());
 
 								String call = "CALL managerPackage.createRoom(?,?,?,?)";
 								CallableStatement cs = c.prepareCall(call);
@@ -505,9 +547,9 @@ public class DB {
 								cs.execute();
 							} else if (response.equalsIgnoreCase("setrate")) {
 								System.out.println("Specialization");
-								String spec = "pool";// scn.nextLine();
+								String spec = scn.nextLine();
 								System.out.println("Daily rate");
-								double rate = Double.parseDouble("50");// Double.parseDouble(scn.nextLine());
+								double rate = Double.parseDouble(scn.nextLine());
 								
 								String call = "CALL managerPackage.setRate(?,?)";
 								CallableStatement cs = c.prepareCall(call);
@@ -525,7 +567,7 @@ public class DB {
 								}
 							} else if (response.equalsIgnoreCase("authorize")) {
 								System.out.println("Username");
-								String user = "user1";// scn.nextLine();
+								String user = scn.nextLine();
 								
 								String call = "CALL managerPackage.authorizePayment(?)";
 								CallableStatement cs = c.prepareCall(call);
@@ -534,7 +576,7 @@ public class DB {
 								cs.execute();
 							} else if (response.equalsIgnoreCase("deauthorize")) {
 								System.out.println("Username");
-								String user = "user1";// scn.nextLine();
+								String user = scn.nextLine();
 								
 								String call = "CALL managerPackage.deauthorizePayment(?)";
 								CallableStatement cs = c.prepareCall(call);
@@ -543,7 +585,7 @@ public class DB {
 								cs.execute();
 							} else if (response.equalsIgnoreCase("enable")) {
 								System.out.println("Username");
-								String user = "user1";// scn.nextLine();
+								String user = scn.nextLine();
 								
 								String call = "CALL managerPackage.enableGuest(?)";
 								CallableStatement cs = c.prepareCall(call);
@@ -553,7 +595,7 @@ public class DB {
 
 							} else if (response.equalsIgnoreCase("disable")) {
 								System.out.println("Username");
-								String user = "user1";// scn.nextLine();
+								String user = scn.nextLine();
 
 								String call = "CALL managerPackage.disableGuest(?)";
 								CallableStatement cs = c.prepareCall(call);
@@ -563,7 +605,7 @@ public class DB {
 
 							} else if (response.equalsIgnoreCase("pass")) {
 								System.out.println("New password");
-								String pass = "newpass";//scn.nextLine();
+								String pass =scn.nextLine();
 
 								String call = "call frontdeskPackage.passchange(?,?)";
 								CallableStatement stmt = c.prepareCall(call);
@@ -607,18 +649,15 @@ public class DB {
 						default:
 							e.printStackTrace();
 							System.out.println("Invalid input " + e.getErrorCode() + "\n" + e.getMessage());
-							e.printStackTrace();
 						}
 					}
 					catch (Exception e) {
-						e.printStackTrace();
 						System.out.println("There was a problem with your input");
 					}
 
 				}
 			}
 		} catch (SQLException e) {
-			e.printStackTrace();
 		}
 
 	}

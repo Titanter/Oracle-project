@@ -7,6 +7,8 @@ DELETE  payment;
 DELETE  room;
 DELETE guest ;
 
+alter session set nls_date_format = 'DD-MON-YYYY';
+
 insert into room (roomnumber, beds, specialization, available, dailyrate) values (100, 3, 'pool', 1, 5);
 insert into room (roomnumber, beds, specialization, available, dailyrate) values (101, 1, 'pool', 1, 5);
 insert into room (roomnumber, beds, specialization, available, dailyrate) values (102, 3, 'view', 1, 10);

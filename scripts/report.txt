@@ -1,0 +1,10 @@
+LOGIN INFO
+Guest: user2, password
+Employee: user1, password
+Manager: user2, password
+
+SECURITY GUIDELINES
+Admin: All permissions, only the system adminstrator
+Guest: Can access guestPackage only
+Employee: Can access employeePackage only
+Manager: Can access employeePackage, managerPackage, has read permission on all tables

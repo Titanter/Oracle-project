@@ -74,14 +74,19 @@ CREATE OR REPLACE PACKAGE guestPackage AS
     PROCEDURE deactivateGuest(guestId IN guest.guestId%type);
     PROCEDURE modifyPassword(guestId IN guest.guestId%type, pass IN guest.password%type);
     PROCEDURE cancelReservation(guestId IN reservation.guestId%type, roomid IN reservation.roomid%type, fordate IN reservation.startdate%type);
+    PROCEDURE addRating(roomid IN rating.roomid%type,guestid IN rating.guestid%type, score IN rating.score%type, usercomment IN rating.usercomment%type);
 END guestPackage;
 /
 
 CREATE OR REPLACE PACKAGE BODY guestPackage AS
+    PROCEDURE addRating(roomid IN rating.roomid%type,guestid IN rating.guestid%type, score IN rating.score%type, usercomment IN rating.usercomment%type) AS
+        BEGIN
+            INSERT INTO rating(roomid, guestid, score, datemade, usercomment) VALUES (roomid, guestid, score, SYSDATE, usercomment);
+        END;
     FUNCTION loginGuest(username IN guest.username%type, password IN guest.password%type) RETURN boolean AS
         p  varchar2(30);
     BEGIN
-    SELECT password INTO p FROM guest g WHERE g.username = loginGuest.username;-- AND g.password = loginGuest.password;
+    SELECT password INTO p FROM guest g WHERE g.username = loginGuest.username AND active = 1;-- AND g.password = loginGuest.password;
         IF p = password THEN
             return true;
         ELSE 
@@ -173,7 +178,7 @@ CREATE OR REPLACE PACKAGE BODY managerPackage AS
     FUNCTION managerLogin(username IN VARCHAR2, password IN VARCHAR2) RETURN BOOLEAN AS 
             Apassword VARCHAR2(30);
         BEGIN
-            SELECT employee.password INTO Apassword FROM employee WHERE managerLogin.username=employee.username AND manager = 1 AND disabled = 1;
+            SELECT employee.password INTO Apassword FROM employee WHERE managerLogin.username=employee.username AND manager = 1 AND disabled = 0;
             dbms_output.put_line('HELLO' || Apassword);
             IF Apassword = password
             THEN
@@ -287,7 +292,6 @@ CREATE OR REPLACE PACKAGE BODY managerPackage AS
 
 END managerPackage;
 /
- UPDATE guest SET approved = 0 WHERE guestid = 1;
 
 CREATE OR REPLACE PACKAGE FRONTDESKPACKAGE AS
 
