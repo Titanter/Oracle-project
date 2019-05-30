@@ -53,7 +53,7 @@ public class DB {
 							String username = "user1";// scn.nextLine();
 							System.out.println("Password");
 							String password = "newPass";// scn.nextLine();
-							while(!login(username, password, "guest"){
+							while(!login(username, password, "guest")){
 								System.out.println("Username:");
 								username = "user1";// scn.nextLine();
 								System.out.println("Password");
@@ -203,8 +203,16 @@ public class DB {
 							}
 
 						} else if (appType.equalsIgnoreCase("e")) {
-
-							loop = false;
+							System.out.println("Username:");
+							String username = "user1";// scn.nextLine();
+							System.out.println("Password");
+							String password = "password";// scn.nextLine();
+							while(!login(username, password, "emp")){
+								System.out.println("Username:");
+								username = "user1";// scn.nextLine();
+								System.out.println("Password");
+								password = "newPass";// scn.nextLine();
+							}
 							int employeeId = getId(username, "employee", "username");
 							System.out.println(
 									"create guest(create) || check in guest(checkin) || modify reservation(mod) || "
@@ -330,29 +338,18 @@ public class DB {
 						} 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 						else if (appType.equalsIgnoreCase("m")) {
-							loop = false;
+							System.out.println("Username:");
+							String username = "user1";// scn.nextLine();
+							System.out.println("Password");
+							String password = "newPass";// scn.nextLine();
+							while(!login(username, password, "manager")){
+								System.out.println("Username:");
+								username = "user1";// scn.nextLine();
+								System.out.println("Password");
+								password = "newPass";// scn.nextLine();
+							}
+							
 							int employeeId = getId(username, "employee", "username");
 
 							System.out.println("review occupancy rate(occupancy) || review revenue (revenue) || "
@@ -362,25 +359,6 @@ public class DB {
 									+ "set rates(setrate) || see guests (guests) || authorize guest(authorize) ||"
 									+ "deauthorize guest (deauthorize) || enable(enable) || disable guest(disable)" + 
 									"modify password(pass) || (exit)");
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
