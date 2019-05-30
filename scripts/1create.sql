@@ -75,7 +75,7 @@ CREATE TABLE room (
     roomnumber CHAR(3) UNIQUE NOT NULL,
     beds NUMBER(2,0)  NOT NULL,
     specialization varchar2(10)  NULL,
-    available char(1)  NOT NULL,
+    available char(1) DEFAULT '1' NOT NULL,
     dailyrate number(5,2)  NOT NULL,
     CONSTRAINT room_pk PRIMARY KEY (roomid)
 ) ;

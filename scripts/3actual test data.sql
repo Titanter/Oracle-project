@@ -23,7 +23,7 @@ insert into employee (name, manager, username, password, disabled) values ('qwer
 insert into employee (name, manager, username, password, disabled) values ('zxczxcv zxcvzxcv', '1', 'user5', 'password',0);
 insert into employee (name, manager, username, password, disabled) values ('1234v b213', '0', 'user6', 'password',0);
 
-insert into guest (name, email, phone, address, active, approved, username, password) values ('Ellary Porch', 'eporch0@walmart.com', '3192979061', '30569 Gulseth Circle', 1, 1, 'user1', 'password');
+insert into guest (name, email, phone, address, active, approved, username, password) values ('Ellary Porch', 'eporch0@walmart.com', '3192979061', '30569 Gulseth Circle', 0, 1, 'user1', 'password');
 insert into guest (name, email, phone, address, active, approved, username, password) values ('Arin Nowland', 'anowland1@typepad.com', '6347198287', '22225 Columbus Hill', 1, 0, 'user2', 'password');
 insert into guest (name, email, phone, address, active, approved, username, password) values ('John doe', 'aBa.com', '1111111111', '22225 Columbus Hill', 1, 1, 'user3', 'password');
 insert into guest (name, email, phone, address, active, approved, username, password) values ('mary smith', 'b@b.com', '6347198287', '0123456789 Columbus Hill', 1, 1, 'user4', 'password');
